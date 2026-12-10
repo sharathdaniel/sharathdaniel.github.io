@@ -313,8 +313,8 @@ function StyleBase() {
               <a href="https://sharathdaniel.com/style-base/" target="_blank" rel="noopener noreferrer" className={btnGhost}>
                 Live docs <Arrow />
               </a>
-              <a href={`${GITHUB}?tab=repositories`} target="_blank" rel="noopener noreferrer" className={btnGhost}>
-                Storybook app on GitHub <Arrow />
+              <a href="https://sharathdaniel.com/storybook-app/storybook/" target="_blank" rel="noopener noreferrer" className={btnGhost}>
+                Storybook app <Arrow />
               </a>
             </div>
           </div>
