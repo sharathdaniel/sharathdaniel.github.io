@@ -105,7 +105,7 @@ html.lenis body {
 /* StyleBase theme fan */
 #stylebase { --s: 0.62; }
 .motion-ok #stylebase { --s: 0; }
-.theme-stage { perspective: 1400px; --spread: 62%; }
+.theme-stage { perspective: 1400px; --spread: 42%; }
 @media (min-width: 768px) { .theme-stage { --spread: 96%; } }
 .theme-card {
   transform: translateX(calc(var(--i) * var(--s) * var(--spread)))
@@ -123,3 +123,10 @@ html.lenis body {
   .motion-ok .case .case-detail { opacity: var(--detail, 0); }
 }
 html.poster-mode main, html.poster-mode header, html.poster-mode nav, html.poster-mode footer, html.poster-mode .poster { visibility: hidden !important; }
+
+/* Phones and portrait tablets: the 3D sits at the top, text below it */
+@media (max-width: 767px), (max-aspect-ratio: 9/10) {
+  .stack-end { align-items: flex-end; }
+  .stack-pb { padding-bottom: 4.5rem; }
+  .stack-pad { padding-top: 42svh; }
+}
