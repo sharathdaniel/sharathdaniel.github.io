@@ -15,9 +15,9 @@ const Arrow = ({ dir = "ne" }: { dir?: "ne" | "down" | "up" }) => (
 );
 
 const btnPrimary =
-  "inline-flex items-center gap-2 rounded-full bg-verdigris px-5 py-3 text-[15px] font-medium text-graphite transition hover:bg-[#7ad8c3]";
+  "inline-flex items-center gap-2 rounded-full bg-amber px-5 py-3 text-[15px] font-medium text-graphite transition hover:bg-[#E5B65E]";
 const btnGhost =
-  "inline-flex items-center gap-2 rounded-full border border-ash px-5 py-3 text-[15px] font-medium text-paper transition hover:border-verdigris hover:text-verdigris";
+  "inline-flex items-center gap-2 rounded-full border border-ash px-5 py-3 text-[15px] font-medium text-paper transition hover:border-amber hover:text-amber";
 
 const Eyebrow = ({ children }: { children: ReactNode }) => <p className="eyebrow">{children}</p>;
 const H2 = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
@@ -109,7 +109,7 @@ function CardPanel() {
           ref={closeRef}
           type="button"
           onClick={() => openCard(-1)}
-          className="rounded-full border border-ash px-3 py-1 text-[13px] text-stone hover:border-verdigris hover:text-paper"
+          className="rounded-full border border-ash px-3 py-1 text-[13px] text-stone hover:border-amber hover:text-paper"
         >
           Close <span className="sr-only">(Esc)</span>
         </button>
@@ -226,12 +226,12 @@ function Nav() {
             >
               {l.label}
               <span
-                className={`absolute -bottom-0.5 left-0 h-px w-full origin-left bg-verdigris transition-transform duration-300 ${current === l.id ? "scale-x-100" : "scale-x-0"}`}
+                className={`absolute -bottom-0.5 left-0 h-px w-full origin-left bg-amber transition-transform duration-300 ${current === l.id ? "scale-x-100" : "scale-x-0"}`}
                 aria-hidden="true"
               />
             </a>
           ))}
-          <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-ash px-4 py-1.5 text-[15px] text-paper transition hover:border-verdigris hover:text-verdigris">
+          <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-ash px-4 py-1.5 text-[15px] text-paper transition hover:border-amber hover:text-amber">
             LinkedIn <Arrow />
           </a>
         </div>
@@ -245,11 +245,11 @@ function Nav() {
           {open ? "Close" : current ? `Menu · ${links.find((l) => l.id === current)?.label}` : "Menu"}
         </button>
       </nav>
-      <span ref={bar} className="absolute bottom-[-1px] left-0 h-px w-full origin-left scale-x-0 bg-verdigris" aria-hidden="true" />
+      <span ref={bar} className="absolute bottom-[-1px] left-0 h-px w-full origin-left scale-x-0 bg-amber" aria-hidden="true" />
       {open && (
         <div id="mobile-menu" className="fixed inset-0 top-16 z-40 flex h-[calc(100svh-4rem)] flex-col gap-2 bg-graphite px-6 pt-10 md:hidden">
           {links.map((l, i) => (
-            <a key={l.id} ref={i === 0 ? firstLink : undefined} href={`#${l.id}`} onClick={go(l.id)} aria-current={current === l.id ? "location" : undefined} className={`font-display text-5xl ${current === l.id ? "text-verdigris" : "text-paper"}`}>
+            <a key={l.id} ref={i === 0 ? firstLink : undefined} href={`#${l.id}`} onClick={go(l.id)} aria-current={current === l.id ? "location" : undefined} className={`font-display text-5xl ${current === l.id ? "text-amber" : "text-paper"}`}>
               {l.label}
             </a>
           ))}
@@ -279,7 +279,7 @@ function Rail({ active }: { active: string }) {
           <span className="font-mono text-[12px] uppercase tracking-[0.16em] text-stone opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
             {String(i + 1).padStart(2, "0")} {c.label}
           </span>
-          <span className={`block w-0.5 rounded-full transition-all duration-500 ${active === c.id ? "h-8 bg-verdigris" : "h-4 bg-ash group-hover:bg-stone"}`} />
+          <span className={`block w-0.5 rounded-full transition-all duration-500 ${active === c.id ? "h-8 bg-amber" : "h-4 bg-ash group-hover:bg-stone"}`} />
         </a>
       ))}
     </nav>
@@ -299,7 +299,7 @@ function Hero({ ready, cards }: { ready: boolean; cards: boolean }) {
         <div className={`${wrap} stack-pb relative`}>
           <div id="hero-copy" className="max-w-[34rem]">
             <p className="eyebrow flex items-center gap-3">
-              <span className="h-1.5 w-1.5 rounded-full bg-verdigris" aria-hidden="true" /> Senior UI Engineer
+              <span className="h-1.5 w-1.5 rounded-full bg-amber" aria-hidden="true" /> Senior UI Engineer
             </p>
             <h1 id="hero-title" className="mt-6 font-display text-[clamp(48px,8vw,112px)] leading-[0.95] tracking-[-0.035em] text-paper">
               Sharath
@@ -310,7 +310,7 @@ function Hero({ ready, cards }: { ready: boolean; cards: boolean }) {
               I turn Figma designs into accessible, reusable UI components and design systems.
             </p>
             <p className="mt-6 inline-flex items-center gap-2.5 rounded-full border border-ash bg-soot/60 px-3.5 py-1.5 text-[13px] text-stone">
-              <span className="h-2 w-2 rounded-full bg-clay" aria-hidden="true" /> Available now · Munich area, hybrid or remote
+              <span className="h-2 w-2 rounded-full bg-amber" aria-hidden="true" /> Available now · Munich area, hybrid or remote
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a
@@ -332,7 +332,7 @@ function Hero({ ready, cards }: { ready: boolean; cards: boolean }) {
         </div>
         <div className="pointer-events-none absolute bottom-8 left-[clamp(20px,4vw,56px)] hidden items-center gap-3 md:flex" aria-hidden="true">
           <span className="block h-10 w-px overflow-hidden bg-ash">
-            <span className="scroll-hint-line block h-full w-full bg-verdigris" />
+            <span className="scroll-hint-line block h-full w-full bg-amber" />
           </span>
           <span className="eyebrow">Scroll</span>
         </div>
@@ -439,7 +439,7 @@ function Skills() {
 
 const THEMES = [
   { name: "Light", bg: "#F2EEE6", fg: "#121110", sub: "#5b5650", accent: "#1F7F6B", btnFg: "#ffffff", border: "#d9d3c8" },
-  { name: "Dark", bg: "#1C1B19", fg: "#F2EEE6", sub: "#A8A29A", accent: "#5CC8B0", btnFg: "#121110", border: "#3a3834" },
+  { name: "Dark", bg: "#1C1B19", fg: "#F2EEE6", sub: "#A8A29A", accent: "#D9A441", btnFg: "#121110", border: "#3a3834" },
   { name: "High contrast", bg: "#000000", fg: "#FFFFFF", sub: "#FFFFFF", accent: "#FFD400", btnFg: "#000000", border: "#FFFFFF" },
 ];
 
@@ -506,7 +506,7 @@ function StyleBase() {
 
 /* ───────────────────────── 04 Work ───────────────────────── */
 
-const W = { stroke: "#5CC8B0", strokeWidth: 1.5, fill: "none", strokeLinecap: "round" as const };
+const W = { stroke: "#D9A441", strokeWidth: 1.5, fill: "none", strokeLinecap: "round" as const };
 const Wire = ({ kind }: { kind: number }) => (
   <svg viewBox="0 0 320 190" className="h-auto w-full" aria-hidden="true">
     <rect x="8" y="8" width="304" height="174" rx="10" {...W} opacity="0.5" />
@@ -660,10 +660,10 @@ function Experience() {
         </H2>
         <ol id="exp-list" className="relative mt-14 space-y-14 pl-8 md:pl-0">
           <span className="absolute bottom-0 left-0 top-2 w-px bg-ash md:left-[200px]" aria-hidden="true" />
-          <span id="exp-line" className="absolute bottom-0 left-0 top-2 w-px origin-top bg-verdigris md:left-[200px]" aria-hidden="true" />
+          <span id="exp-line" className="absolute bottom-0 left-0 top-2 w-px origin-top bg-amber md:left-[200px]" aria-hidden="true" />
           {ROLES.map((r) => (
             <li key={r.role} data-role className="relative grid gap-2 md:grid-cols-[200px_1fr] md:gap-12">
-              <span className="absolute -left-[36px] top-2 h-2 w-2 rounded-full bg-verdigris md:left-[196px]" aria-hidden="true" />
+              <span className="absolute -left-[36px] top-2 h-2 w-2 rounded-full bg-amber md:left-[196px]" aria-hidden="true" />
               <p className="font-mono text-[13px] text-stone md:pt-1">{r.when}</p>
               <div className="md:pl-2">
                 <h3 className="text-[20px] font-medium tracking-[-0.01em] text-paper">{r.role}</h3>
@@ -700,7 +700,7 @@ function Process({ lit }: { lit: number }) {
           <ol className="relative mt-14 grid gap-4 md:grid-cols-5">
             <span className="absolute left-0 right-0 top-[38px] hidden h-px bg-ash md:block" aria-hidden="true" />
             <span
-              className="absolute left-0 top-[38px] hidden h-px bg-verdigris shadow-[0_0_12px_#5CC8B0] transition-all duration-500 md:block"
+              className="absolute left-0 top-[38px] hidden h-px bg-amber transition-all duration-500 md:block"
               style={{ width: `${Math.min(100, (lit / STEPS.length) * 100)}%` }}
               aria-hidden="true"
             />
@@ -710,7 +710,7 @@ function Process({ lit }: { lit: number }) {
                 <li key={s.name} className="relative">
                   <div
                     className={`glass rounded-2xl px-4 py-5 transition-all duration-500 ${
-                      on ? "border-verdigris! shadow-[0_0_32px_-8px_rgba(92,200,176,0.55)]" : "opacity-60"
+                      on ? "border-amber!" : "border-[#6B665E]!"
                     }`}
                   >
                     <span className="font-mono text-[13px] text-stone">0{i + 1}</span>
@@ -768,7 +768,7 @@ function Footer() {
             e.preventDefault();
             scrollToEl("top");
           }}
-          className="inline-flex items-center gap-1.5 text-paper hover:text-verdigris"
+          className="inline-flex items-center gap-1.5 text-paper hover:text-amber"
         >
           Back to top <Arrow dir="up" />
         </a>
@@ -808,7 +808,7 @@ export default function App() {
 
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-verdigris focus:px-4 focus:py-2 focus:text-graphite">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-amber focus:px-4 focus:py-2 focus:text-graphite">
         Skip to content
       </a>
       {mount3D && (
