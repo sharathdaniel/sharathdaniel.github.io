@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { MotionConfig, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { FileCode2 } from "lucide-react";
@@ -13,7 +13,8 @@ const CodeLine = ({ n, highlight, children }: { n: string; highlight?: boolean; 
 const NAV_LINKS = [
   { label: "About", href: "#about" },
   { label: "Skills", href: "#skills" },
-  { label: "History", href: "#history" }
+  { label: "History", href: "#history" },
+  { label: "Contact", href: "#contact" }
 ];
 
 const Navbar = () => {
@@ -33,17 +34,21 @@ const Navbar = () => {
       }`}
     >
       <div className="mx-auto flex h-16 max-w-310 items-center justify-between px-[clamp(20px,4vw,56px)]">
-        <a href="#top" className="flex items-center gap-2.5 font-semibold tracking-[-0.01em]">
+        <a
+          href="#top"
+          aria-label="Sharath Daniel, back to top"
+          className="flex shrink-0 items-center gap-2.5 font-semibold tracking-[-0.01em]"
+        >
           <img src="/logo.svg" alt="" width={32} height={32} className="h-8 w-8 shrink-0" />
-          <span>Sharath Daniel</span>
+          <span className="hidden sm:inline">Sharath Daniel</span>
         </a>
 
-        <div className="hidden items-center gap-7 md:flex">
+        <div className="flex items-center gap-4 sm:gap-7">
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="text-sm text-fg-muted transition-colors hover:text-on-surface"
+              className="py-2 text-[13px] text-fg-muted transition-colors hover:text-on-surface sm:text-sm"
             >
               {link.label}
             </a>
@@ -69,31 +74,35 @@ const Hero = () => (
       >
         <h1 className="font-display font-semibold text-on-surface text-[clamp(48px,7.6vw,104px)] leading-[0.95] tracking-[-0.035em]">
           <span className="block">Senior</span>
-          <span className="block whitespace-nowrap">Front&#8209;End</span>
+          <span className="block">UI</span>
           <span className="block">
-            Developer<span className="font-medium italic text-primary-bright">.</span>
+            Engineer<span className="font-medium italic text-primary-bright">.</span>
           </span>
         </h1>
 
         <p className="max-w-[46ch] text-[clamp(15px,1.3vw,17px)] leading-[1.55] text-fg-muted">
-          Building clean, responsive interfaces with <b className="font-medium text-on-surface">HTML</b>,{" "}
-          <b className="font-medium text-on-surface">CSS</b>, and modern{" "}
-          <b className="font-medium text-on-surface">JavaScript frameworks</b> - backed by over a decade
-          of front-end experience.
+          I turn <b className="font-medium text-on-surface">Figma designs</b> into accessible, reusable UI
+          components for <b className="font-medium text-on-surface">design systems</b>, built to{" "}
+          <b className="font-medium text-on-surface">WCAG 2.1 AA</b> inside Angular applications. 13 years
+          of front-end work for enterprise and government clients.
         </p>
 
-        <dl className="mt-1 grid w-max max-w-full grid-cols-2 gap-7 border-t border-line pt-7 sm:grid-cols-3">
+        <dl className="mt-1 grid w-max max-w-full grid-cols-2 gap-x-9 gap-y-6 border-t border-line pt-7 sm:grid-cols-4 sm:gap-x-7">
           <div>
             <dt className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-fg-dim">Experience</dt>
             <dd className="text-sm font-medium text-on-surface">13<span className="text-primary-bright">+</span> years</dd>
           </div>
           <div>
             <dt className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-fg-dim">Focus</dt>
-            <dd className="text-sm font-medium text-on-surface">Angular · React</dd>
+            <dd className="text-sm font-medium text-on-surface">Angular · Design systems</dd>
           </div>
           <div>
             <dt className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-fg-dim">Based in</dt>
-            <dd className="text-sm font-medium text-on-surface">Kerala, India</dd>
+            <dd className="text-sm font-medium text-on-surface">Munich area, Germany</dd>
+          </div>
+          <div>
+            <dt className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-fg-dim">Available</dt>
+            <dd className="text-sm font-medium text-on-surface">Hybrid or remote</dd>
           </div>
         </dl>
       </motion.div>
@@ -157,11 +166,29 @@ const About = () => (
         <div className="relative isolate">          <span className="absolute -left-1.5 -top-1.5 z-10 h-3.5 w-3.5 border-l border-t border-primary" />
           <span className="absolute -bottom-1.5 -right-1.5 z-10 h-3.5 w-3.5 border-b border-r border-primary" />
           <div className="relative aspect-4/5 overflow-hidden rounded-lg border border-line bg-linear-to-b from-[#1a232e] to-surface-container">
-            <img
-              src="/photo.png"
-              alt="Sharath Daniel"
-              className="h-full w-full object-cover grayscale transition-all duration-700 hover:grayscale-0"
-            />
+            <picture>
+              <source
+                type="image/avif"
+                srcSet="/photo-480.avif 480w, /photo-800.avif 800w"
+                sizes="(min-width: 1024px) 320px, 100vw"
+              />
+              <source
+                type="image/webp"
+                srcSet="/photo-480.webp 480w, /photo-800.webp 800w"
+                sizes="(min-width: 1024px) 320px, 100vw"
+              />
+              <img
+                src="/photo-800.jpg"
+                srcSet="/photo-480.jpg 480w, /photo-800.jpg 800w"
+                sizes="(min-width: 1024px) 320px, 100vw"
+                width={800}
+                height={800}
+                loading="lazy"
+                decoding="async"
+                alt="Sharath Daniel"
+                className="h-full w-full object-cover grayscale transition-all duration-700 hover:grayscale-0"
+              />
+            </picture>
           </div>
         </div>
       </motion.div>
@@ -175,12 +202,13 @@ const About = () => (
       >
         <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-fg-dim">About</span>
         <h2 className="max-w-[18ch] font-display text-[clamp(28px,3.6vw,44px)] font-semibold leading-[1.1] tracking-[-0.02em] text-on-surface">
-          I build interfaces that work for real users.
+          I build interfaces that work for every user.
         </h2>
         <p className="max-w-[62ch] text-base leading-[1.65] text-on-surface-variant">
-          With over 13 years in front-end development, I focus on what matters most: writing solid HTML,
-          precise CSS, and well-structured components in Angular and React. I care about responsive
-          layouts, clean markup, and interfaces that feel right.
+          I'm a Senior UI Engineer with 13 years of experience turning Figma designs into accessible,
+          reusable UI components. I specialise in HTML, SCSS and design-system implementation inside
+          Angular applications, and I work closely with UI/UX designers to turn specifications into
+          consistent, production-ready UI tested with axe, WAVE and NVDA.
         </p>
         <p className="max-w-[62ch] text-base leading-[1.65] text-on-surface-variant">
           I also built{" "}
@@ -190,10 +218,10 @@ const About = () => (
             rel="noopener noreferrer"
             className="border-b border-primary-bright/30 pb-px text-primary-bright transition-colors hover:border-primary-bright"
           >
-            Stylebase
-          </a>, a minimal, token-driven SCSS architecture for building scalable design
-          systems. It reflects how I think about CSS: structured, reusable, and
-          framework-agnostic.
+            StyleBase
+          </a>, a token-driven SCSS foundation for scalable design systems, documented in
+          Storybook. It reflects how I think about CSS: structured, reusable, and
+          framework-agnostic. I'm now based near Munich and available for hybrid or remote roles.
         </p>
       </motion.div>
     </div>
@@ -203,32 +231,32 @@ const About = () => (
 const SKILL_COLUMNS = [
   {
     num: "01",
-    title: "Core",
+    title: "UI engineering",
     items: [
-      { name: "TypeScript", meta: ".ts / .tsx" },
-      { name: "React", meta: "v18" },
-      { name: "Angular", meta: "v17+" },
-      { name: "HTML & CSS", meta: "semantic" }
+      { name: "HTML & CSS", meta: "semantic" },
+      { name: "SCSS / Sass", meta: "architecture" },
+      { name: "Angular", meta: "UI layer" },
+      { name: "TypeScript", meta: ".ts" }
     ]
   },
   {
     num: "02",
-    title: "Styling & UI",
+    title: "Design systems",
     items: [
-      { name: "Tailwind CSS", meta: "utility-first" },
-      { name: "SCSS", meta: "tokens" },
-      { name: "Responsive Design", meta: "mobile-up" },
-      { name: "Bootstrap · MUI", meta: "component libs" }
+      { name: "Figma to code", meta: "Dev Mode" },
+      { name: "Design tokens", meta: "StyleBase" },
+      { name: "Storybook", meta: "docs" },
+      { name: "Syncfusion · Kendo UI", meta: "theming" }
     ]
   },
   {
     num: "03",
-    title: "Tooling",
+    title: "Accessibility & tooling",
     items: [
-      { name: "npm · Yarn", meta: "pkg mgmt" },
-      { name: "Git · GitHub", meta: "workflow" },
-      { name: "Figma", meta: "handoff" },
-      { name: "Stylelint · Prettier", meta: "quality" }
+      { name: "WCAG 2.1 AA", meta: "standard" },
+      { name: "axe · WAVE · NVDA", meta: "testing" },
+      { name: "Tailwind · Bootstrap", meta: "frameworks" },
+      { name: "Git · Azure DevOps", meta: "workflow" }
     ]
   }
 ];
@@ -243,7 +271,7 @@ const Toolkit = () => (
           What I work with.
         </h2>
         <p className="max-w-[32ch] text-sm text-fg-muted sm:text-right">
-          The tools I reach for every day to build clean, responsive interfaces.
+          What I use to build accessible, consistent interfaces from design to production.
         </p>
       </div>
 
@@ -279,13 +307,13 @@ const Toolkit = () => (
 
 const JOBS = [
   {
-    date: "2020 - Present",
-    duration: "5+ years",
-    role: "Senior Front-End Developer",
+    date: "2020 - 2026",
+    duration: "6 years",
+    role: "Lead Front-End Developer",
     company: "Experion Technologies · India",
     description:
-      "Building and maintaining responsive UI components in Angular and React. Writing scalable CSS architectures, collaborating with designers in Figma, and shipping features that serve real users.",
-    tags: ["Angular", "React", "SCSS", "Figma"]
+      "Built a library of reusable Angular UI components from Figma designs, used across production screens. Themed Syncfusion and Kendo UI to match project designs, built interfaces to WCAG 2.1 AA, led the UI workstream, reviewed code and mentored two junior developers. Clients in the UK and US.",
+    tags: ["Angular", "SCSS", "Figma", "WCAG 2.1 AA"]
   },
   {
     date: "2013 - 2020",
@@ -293,8 +321,8 @@ const JOBS = [
     role: "UI Developer",
     company: "Verbat Technologies · India",
     description:
-      "Developed pixel-perfect interfaces from design mockups using HTML, SCSS, and React. Focused on cross-browser compatibility, accessibility, and clean component architecture.",
-    tags: ["HTML", "SCSS", "React", "A11y"]
+      "Turned Photoshop designs and wireframes into responsive, accessible HTML5/CSS3 interfaces for government e-services and enterprise portals. Prototyped screens and estimated UI effort for client requirements.",
+    tags: ["HTML5", "CSS3", "Bootstrap", "A11y"]
   }
 ];
 
@@ -345,6 +373,39 @@ const History = () => (
   </section>
 );
 
+const Contact = () => (
+  <section id="contact" className="border-b border-line py-[clamp(80px,9vw,120px)]">
+    <div className="mx-auto max-w-310 px-[clamp(20px,4vw,56px)]">
+      <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-fg-dim">Contact</span>
+      <h2 className="mt-5 font-display text-[clamp(32px,4.2vw,52px)] font-semibold leading-[1.05] tracking-[-0.02em] text-on-surface">
+        Let's work together.
+      </h2>
+      <p className="mt-5 max-w-[52ch] leading-[1.65] text-on-surface-variant">
+        Available now for hybrid roles in the Munich area or fully remote. The quickest way to reach me is
+        on LinkedIn.
+      </p>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <a
+          href="https://linkedin.com/in/sharathdaniel"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-lg bg-primary-container px-4.5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary"
+        >
+          Message me on LinkedIn
+        </a>
+        <a
+          href="https://github.com/sharathdaniel"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-lg border border-line-strong px-4.5 py-2.5 text-sm font-medium text-on-surface transition-colors hover:border-primary hover:text-primary-bright"
+        >
+          GitHub
+        </a>
+      </div>
+    </div>
+  </section>
+);
+
 const Footer = () => (
   <footer className="bg-surface pb-14 pt-12">
     <div className="mx-auto grid max-w-310 grid-cols-1 items-center gap-5 px-[clamp(20px,4vw,56px)] md:grid-cols-[1fr_auto_1fr]">
@@ -381,13 +442,16 @@ const Footer = () => (
 
 export default function App() {
   return (
-    <div className="selection:bg-primary/30 selection:text-primary">
-      <Navbar />
-      <Hero />
-      <About />
-      <Toolkit />
-      <History />
-      <Footer />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className="selection:bg-primary/30 selection:text-primary">
+        <Navbar />
+        <Hero />
+        <About />
+        <Toolkit />
+        <History />
+        <Contact />
+        <Footer />
+      </div>
+    </MotionConfig>
   );
 }
