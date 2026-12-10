@@ -3,7 +3,7 @@
 @font-face { font-family: "Geist Fallback"; src: local("Arial"), local("Helvetica"); size-adjust: 104%; ascent-override: 92%; descent-override: 22%; }
 @import "tailwindcss";
 
-/* Palette: Graphite and Verdigris */
+/* Palette: Darkroom (warm graphite neutrals, safelight amber accent) */
 @theme {
   --font-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Bricolage Grotesque", "Bricolage Fallback", "Geist", system-ui, sans-serif;
@@ -14,8 +14,9 @@
   --color-ash: #2e2c29;
   --color-paper: #f2eee6;
   --color-stone: #a8a29a;
-  --color-verdigris: #5cc8b0;
-  --color-clay: #e0835a;
+  --color-amber: #d9a441;
+  --color-amber-hover: #e5b65e;
+  --color-line-strong: #6b665e;
 }
 
 @layer base {
@@ -26,12 +27,21 @@
     @apply bg-graphite text-paper font-sans antialiased;
     text-rendering: optimizeLegibility;
   }
+  html {
+    caret-color: var(--color-amber);
+    accent-color: var(--color-amber);
+    scrollbar-color: var(--color-ash) var(--color-graphite);
+  }
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--color-graphite); }
+  ::-webkit-scrollbar-thumb { background: var(--color-ash); border-radius: 8px; border: 2px solid var(--color-graphite); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--color-line-strong); }
   ::selection {
-    background: rgba(92, 200, 176, 0.35);
+    background: rgba(217, 164, 65, 0.3);
     color: var(--color-paper);
   }
   :focus-visible {
-    outline: 2px solid var(--color-verdigris);
+    outline: 2px solid var(--color-amber);
     outline-offset: 3px;
     border-radius: 4px;
   }
