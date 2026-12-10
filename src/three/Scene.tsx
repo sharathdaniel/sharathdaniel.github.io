@@ -149,7 +149,7 @@ function Cards() {
     let live = true;
     Promise.all([
       document.fonts.load('500 50px "Geist"'),
-      document.fonts.load('150px "Instrument Serif"'),
+      document.fonts.load('600 150px "Bricolage Grotesque"'),
     ])
       .catch(() => null)
       .then(() => {

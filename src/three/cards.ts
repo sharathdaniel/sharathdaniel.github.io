@@ -87,10 +87,10 @@ export function backTexture(big: string, small: string) {
   glass(ctx);
   ctx.fillStyle = "#5CC8B0";
   let size = 150;
-  ctx.font = `400 ${size}px "Instrument Serif", Georgia, serif`;
+  ctx.font = `600 ${size}px "Bricolage Grotesque", Geist, sans-serif`;
   while (ctx.measureText(big).width > W - 88 && size > 60) {
     size -= 6;
-    ctx.font = `400 ${size}px "Instrument Serif", Georgia, serif`;
+    ctx.font = `600 ${size}px "Bricolage Grotesque", Geist, sans-serif`;
   }
   ctx.textAlign = "center";
   ctx.fillText(big, W / 2, H / 2 + size * 0.28);
