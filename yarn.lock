@@ -164,15 +164,15 @@
   resolved "https://registry.yarnpkg.com/@esbuild/win32-x64/-/win32-x64-0.28.2.tgz#b21affb804cc167c133d95f45b3a1dc1323b9a87"
   integrity sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g==
 
+"@fontsource/bricolage-grotesque@^5.3.1":
+  version "5.3.1"
+  resolved "https://registry.yarnpkg.com/@fontsource/bricolage-grotesque/-/bricolage-grotesque-5.3.1.tgz#b1fb8bcd22d893211ac5793f498c3bff3ceb1532"
+  integrity sha512-8b93vJLxxTPwxuqu/FCYLsne2aUdHhG+Ls5mLwaN1rqBrFv3P6ReIWtxGjlcjfTvOdAW9Vuap53THxF6DErM9A==
+
 "@fontsource/geist@^5.3.1":
   version "5.3.1"
   resolved "https://registry.yarnpkg.com/@fontsource/geist/-/geist-5.3.1.tgz#463aeeca13f418b0b313786fafc5cb3122f7feca"
   integrity sha512-6qMzazwZ7/0dEGlaMOdLrTa79YpWIEs/OLQ7OOD2K2dSnAguZj08gcVa6/6rviX7Gp+OLMaUYRpA8xnW37A0+w==
-
-"@fontsource/instrument-serif@^5.3.1":
-  version "5.3.1"
-  resolved "https://registry.yarnpkg.com/@fontsource/instrument-serif/-/instrument-serif-5.3.1.tgz#d38209fe9c5070ff1d3c6be8413a5951e690a2ae"
-  integrity sha512-Z1xRLMeqGfl774ebhwMG7LeOjheQVb/y8vonL7stYirkT/tKA506JJr2Pa0gwHBaiYMMf6CN+cw9bpPhBKdhHQ==
 
 "@fontsource/jetbrains-mono@^5.3.1":
   version "5.3.1"
