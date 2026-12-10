@@ -291,17 +291,17 @@ function Rail({ active }: { active: string }) {
 function Hero({ ready, cards }: { ready: boolean; cards: boolean }) {
   return (
     <section id="top" className="chapter" data-len="1.5" aria-labelledby="hero-title">
-      <div className="chapter-inner relative flex min-h-svh items-end md:items-center">
+      <div className="chapter-inner stack-end relative flex min-h-svh items-center">
         <picture className={`poster pointer-events-none absolute inset-0 transition-opacity duration-[600ms] ${ready ? "opacity-0" : "opacity-100"}`}>
           <source media="(max-width: 767px)" srcSet={asset("poster-mobile.webp")} />
           <img src={asset("poster.webp")} alt="" className="h-full w-full object-cover" fetchPriority="high" />
         </picture>
-        <div className={`${wrap} relative pb-24 md:pb-0`}>
+        <div className={`${wrap} stack-pb relative`}>
           <div id="hero-copy" className="max-w-[34rem]">
             <p className="eyebrow flex items-center gap-3">
               <span className="h-1.5 w-1.5 rounded-full bg-verdigris" aria-hidden="true" /> Senior UI Engineer
             </p>
-            <h1 id="hero-title" className="mt-6 font-display text-[clamp(64px,9vw,128px)] leading-[0.92] tracking-[-0.015em] text-paper">
+            <h1 id="hero-title" className="mt-6 font-display text-[clamp(52px,9vw,128px)] leading-[0.92] tracking-[-0.015em] text-paper">
               Sharath
               <br />
               Daniel
@@ -353,7 +353,7 @@ const ABOUT_POINTS = [
 function About({ step, still }: { step: number; still: boolean }) {
   return (
     <section id="about" className="chapter" data-len="2" aria-labelledby="about-title">
-      <div className="chapter-inner flex items-center py-24">
+      <div className="chapter-inner stack-end flex items-center py-24">
         <div className={wrap}>
           <div className="max-w-xl">
             <Eyebrow>01 · About</Eyebrow>
@@ -478,7 +478,7 @@ function StyleBase() {
               return (
                 <div
                   key={t.name}
-                  className="theme-card absolute w-[min(290px,58vw)] rounded-2xl p-6 shadow-[0_40px_80px_-40px_rgba(0,0,0,0.8)]"
+                  className="theme-card absolute w-[min(290px,50vw)] rounded-2xl p-6 shadow-[0_40px_80px_-40px_rgba(0,0,0,0.8)]"
                   style={{ "--i": i, "--ai": Math.abs(i), background: t.bg, color: t.fg, border: `1.5px solid ${t.border}`, zIndex: i === 0 ? 2 : 1 } as CSSProperties}
                 >
                   <div className="flex items-center justify-between">
@@ -735,7 +735,7 @@ function Contact() {
   return (
     <section id="contact" className="chapter flex min-h-svh items-center py-24" aria-labelledby="contact-title">
       <div className={wrap}>
-        <div className="max-w-xl max-md:pt-[38vh]">
+        <div className="max-w-xl stack-pad">
           <Eyebrow>07 · Contact</Eyebrow>
           <H2 className="mt-5">
             <span id="contact-title">Let's build accessible interfaces together.</span>

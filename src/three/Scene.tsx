@@ -23,12 +23,13 @@ const F = { visible: 1, start: -1 };
 function useLayout() {
   const { size, viewport, camera } = useThree();
   const vp = viewport.getCurrentViewport(camera, [0, 0, 0]);
-  const mobile = size.width < 768;
+  // Phones and portrait tablets use the stacked layout: 3D on top, text below
+  const mobile = size.width < 768 || size.width / size.height < 0.9;
   return { w: vp.width, h: vp.height, mobile, px: vp.width / size.width, sw: size.width };
 }
 
 function anchorOf(w: number, h: number, mobile: boolean) {
-  return mobile ? new THREE.Vector3(0, h * 0.25, 0) : new THREE.Vector3(Math.min(w * 0.24, 3.6), -0.15, 0);
+  return mobile ? new THREE.Vector3(0, h * 0.27, 0) : new THREE.Vector3(Math.min(w * 0.24, 3.6), -0.15, 0);
 }
 
 const tilt = new THREE.Euler();
@@ -71,7 +72,7 @@ function Portrait({ onReady }: { onReady: () => void }) {
     ref.current.visible = o > 0.01;
     const a = anchorOf(w, h, mobile);
     group.current.position.copy(a);
-    group.current.scale.setScalar(mobile ? 0.66 : Math.min(1.45, h / 4.4));
+    group.current.scale.setScalar(mobile ? Math.min(0.85, w / 5.5) : Math.min(1.45, h / 4.4));
     const tw = POSTER ? 0 : clamp(1 - hp + cp, 0, 1);
     const ry = -0.35 * hp * (1 - cp) + P.pointerX * 0.25 * tw;
     const rx = -P.pointerY * 0.16 * tw;
@@ -174,7 +175,7 @@ function Cards() {
     const anchor = anchorOf(w, h, mobile);
     const drift = mobile ? new THREE.Vector3(0, -h * 0.02, 0) : new THREE.Vector3(Math.min(w * 0.24, 3.6), -0.35, 0);
     const c = anchor.clone().lerp(drift, hp * (1 - cp));
-    const R = (mobile ? 1.3 : 2.4) * (1 + 0.2 * hp * (1 - cp));
+    const R = (mobile ? Math.min(1.6, w * 0.36) : 2.4) * (1 + 0.2 * hp * (1 - cp));
     const tw = POSTER ? 0 : clamp(1 - hp + cp, 0, 1);
     tilt.set(0.32 - P.pointerY * 0.16 * tw, P.pointerX * 0.25 * tw, -0.1);
 
@@ -202,7 +203,7 @@ function Cards() {
       // About: one card comes forward and flips
       const wA = inAbout && i === k ? smooth(0, 0.22, f) * (1 - smooth(0.8, 1, f)) : 0;
       if (wA > 0) {
-        const front = mobile ? new THREE.Vector3(0, h * 0.3, 3) : new THREE.Vector3(Math.min(w * 0.2, 3), 0.1, 3.2);
+        const front = mobile ? new THREE.Vector3(0, h * 0.24, 3) : new THREE.Vector3(Math.min(w * 0.2, 3), 0.1, 3.2);
         pos.lerp(front, wA);
       }
       // Skills: cards land on top of the three columns
@@ -225,7 +226,7 @@ function Cards() {
         scale = lerp(scale, mobile ? 1.1 : 1.3, wO);
       }
       const intro = smooth(0.15 + i * 0.08, 0.75 + i * 0.08, since);
-      const dimAbout = inAbout && wA === 0 ? 0.35 * smooth(0, 0.08, P.about) * (1 - smooth(0.92, 1, P.about)) : 0;
+      const dimAbout = inAbout && wA === 0 ? (mobile ? 0.75 : 0.35) * smooth(0, 0.08, P.about) * (1 - smooth(0.92, 1, P.about)) : 0;
       const vis = Math.max(intro * (1 - out) * (1 - mobileSkillsFade) * (1 - dimAbout), cp);
       const others = P.open >= 0 && P.open !== i ? 0.3 : 1;
       gr.position.copy(pos);
