@@ -1,12 +1,12 @@
 /* Size-matched fallbacks so the layout does not shift when the web fonts arrive */
-@font-face { font-family: "Instrument Serif Fallback"; src: local("Times New Roman"), local("Georgia"); size-adjust: 90%; ascent-override: 92%; descent-override: 24%; }
+@font-face { font-family: "Bricolage Fallback"; src: local("Arial Bold"), local("Arial"); font-weight: 600; size-adjust: 102%; ascent-override: 92%; descent-override: 24%; }
 @font-face { font-family: "Geist Fallback"; src: local("Arial"), local("Helvetica"); size-adjust: 104%; ascent-override: 92%; descent-override: 22%; }
 @import "tailwindcss";
 
 /* Palette: Graphite and Verdigris */
 @theme {
   --font-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
+  --font-display: "Bricolage Grotesque", "Bricolage Fallback", "Geist", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
   --color-graphite: #121110;
@@ -57,6 +57,10 @@ html.lenis body {
 }
 .lenis.lenis-stopped {
   overflow: hidden;
+}
+
+.font-display {
+  font-weight: 600;
 }
 
 .eyebrow {

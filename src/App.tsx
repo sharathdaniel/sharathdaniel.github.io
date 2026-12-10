@@ -21,7 +21,7 @@ const btnGhost =
 
 const Eyebrow = ({ children }: { children: ReactNode }) => <p className="eyebrow">{children}</p>;
 const H2 = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
-  <h2 className={`font-display text-[clamp(40px,5.4vw,76px)] leading-[1] tracking-[-0.01em] text-paper ${className}`}>{children}</h2>
+  <h2 className={`font-display text-[clamp(34px,4.4vw,60px)] leading-[1.04] tracking-[-0.03em] text-balance text-paper ${className}`}>{children}</h2>
 );
 const wrap = "mx-auto w-full max-w-310 px-[clamp(20px,4vw,56px)]";
 
@@ -301,7 +301,7 @@ function Hero({ ready, cards }: { ready: boolean; cards: boolean }) {
             <p className="eyebrow flex items-center gap-3">
               <span className="h-1.5 w-1.5 rounded-full bg-verdigris" aria-hidden="true" /> Senior UI Engineer
             </p>
-            <h1 id="hero-title" className="mt-6 font-display text-[clamp(52px,9vw,128px)] leading-[0.92] tracking-[-0.015em] text-paper">
+            <h1 id="hero-title" className="mt-6 font-display text-[clamp(48px,8vw,112px)] leading-[0.95] tracking-[-0.035em] text-paper">
               Sharath
               <br />
               Daniel
