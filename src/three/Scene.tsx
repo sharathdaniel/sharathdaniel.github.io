@@ -246,7 +246,7 @@ function Cards() {
         const mat = (ch as THREE.Mesh).material as THREE.MeshBasicMaterial;
         mat.opacity = vis * damp(mat.userData.o ?? 1, others, 6, dt);
         mat.userData.o = mat.opacity / Math.max(vis, 0.0001);
-        mat.color.setRGB(damp(mat.color.r, hot ? 1.5 : 1, 8, dt), damp(mat.color.g, hot ? 1.3 : 1, 8, dt), damp(mat.color.b, hot ? 0.85 : 1, 8, dt));
+        mat.color.setRGB(damp(mat.color.r, hot ? 0.8 : 1, 8, dt), damp(mat.color.g, hot ? 1.15 : 1, 8, dt), damp(mat.color.b, hot ? 1.6 : 1, 8, dt));
       });
       any = Math.max(any, vis);
     }
@@ -302,7 +302,7 @@ function Particles() {
   });
   return (
     <points ref={ref} geometry={geo}>
-      <pointsMaterial color="#D9A441" size={0.035} transparent depthWrite={false} sizeAttenuation />
+      <pointsMaterial color="#7A9CC6" size={0.035} transparent depthWrite={false} sizeAttenuation />
     </points>
   );
 }
@@ -339,9 +339,9 @@ export default function Scene({ onReady }: { onReady: () => void }) {
       style={{ position: "absolute", inset: 0 }}
     >
       <ambientLight intensity={0.35} />
-      <directionalLight position={[-4, 5, 6]} intensity={2.2} color="#fff6ea" />
-      <directionalLight position={[6, 1, -1]} intensity={3.2} color="#D9A441" />
-      <pointLight position={[-3, -3, 3]} intensity={6} distance={12} color="#D9A441" />
+      <directionalLight position={[-4, 5, 6]} intensity={2.2} color="#f4f8ff" />
+      <directionalLight position={[6, 1, -1]} intensity={3.2} color="#7A9CC6" />
+      <pointLight position={[-3, -3, 3]} intensity={6} distance={12} color="#7A9CC6" />
       <Portrait onReady={onReady} />
       <Cards />
       <Particles />
