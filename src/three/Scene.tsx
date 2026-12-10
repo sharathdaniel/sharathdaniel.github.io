@@ -38,12 +38,16 @@ function Portrait({ onReady }: { onReady: () => void }) {
   const ref = useRef<THREE.Mesh>(null!);
   const group = useRef<THREE.Group>(null!);
   const { w, h, mobile } = useLayout();
-  const [maps, setMaps] = useState<{ depth: THREE.Texture; normal: THREE.Texture } | null>(null);
+  const [maps, setMaps] = useState<{ depth: THREE.Texture; photo: THREE.Texture } | null>(null);
 
   useEffect(() => {
     const loader = new THREE.TextureLoader();
-    Promise.all([loader.loadAsync(asset("relief/relief-depth.png")), loader.loadAsync(asset("relief/relief-normal.png"))]).then(
-      ([depth, normal]) => setMaps({ depth, normal })
+    Promise.all([loader.loadAsync(asset("relief/relief-depth.png")), loader.loadAsync(asset("relief/portrait-bw.webp"))]).then(
+      ([depth, photo]) => {
+        photo.colorSpace = THREE.SRGBColorSpace;
+        photo.anisotropy = 4;
+        setMaps({ depth, photo });
+      }
     );
   }, []);
 
@@ -80,14 +84,14 @@ function Portrait({ onReady }: { onReady: () => void }) {
     <group ref={group}>
       <mesh ref={ref} geometry={geo} position={[0, 0, -0.35]}>
         <meshStandardMaterial
-          color="#a9a39a"
-          roughness={0.82}
+          map={maps.photo}
+          emissive="#ffffff"
+          emissiveMap={maps.photo}
+          emissiveIntensity={0.8}
+          roughness={1}
           metalness={0}
           displacementMap={maps.depth}
-          displacementScale={0.75}
-          normalMap={maps.normal}
-          normalScale={new THREE.Vector2(1.2, 1.2)}
-          alphaMap={maps.depth}
+          displacementScale={0.32}
           transparent
           alphaTest={0.02}
         />
