@@ -8,13 +8,13 @@ gsap.registerPlugin(ScrollTrigger);
 export let lenis: Lenis | null = null;
 
 export const CHAPTERS = [
-  { id: "about", label: "About", bg: "#1c1b19" },
-  { id: "skills", label: "Skills", bg: "#1c1b19" },
-  { id: "stylebase", label: "StyleBase", bg: "#171a18" },
-  { id: "work", label: "Work", bg: "#131b19" },
-  { id: "experience", label: "Experience", bg: "#121110" },
-  { id: "process", label: "Process", bg: "#151413" },
-  { id: "contact", label: "Contact", bg: "#121110" },
+  { id: "about", label: "About" },
+  { id: "skills", label: "Skills" },
+  { id: "stylebase", label: "StyleBase" },
+  { id: "work", label: "Work" },
+  { id: "experience", label: "Experience" },
+  { id: "process", label: "Process" },
+  { id: "contact", label: "Contact" },
 ] as const;
 
 const smooth = (a: number, b: number, x: number) => {
@@ -127,7 +127,6 @@ export function startEngine(set: Setters): () => void {
         onToggle: (s) => {
           if (!s.isActive) return;
           set.chapter(c.id);
-          gsap.to(document.body, { backgroundColor: c.bg, duration: 0.8, overwrite: true });
         },
       })
     );
@@ -138,7 +137,6 @@ export function startEngine(set: Setters): () => void {
       onToggle: (s) => {
         if (!s.isActive) return;
         set.chapter("top");
-        gsap.to(document.body, { backgroundColor: "#121110", duration: 0.8, overwrite: true });
       },
     });
 

@@ -1,10 +1,12 @@
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap');
+/* Size-matched fallbacks so the layout does not shift when the web fonts arrive */
+@font-face { font-family: "Instrument Serif Fallback"; src: local("Times New Roman"), local("Georgia"); size-adjust: 90%; ascent-override: 92%; descent-override: 24%; }
+@font-face { font-family: "Geist Fallback"; src: local("Arial"), local("Helvetica"); size-adjust: 104%; ascent-override: 92%; descent-override: 22%; }
 @import "tailwindcss";
 
 /* Palette: Graphite and Verdigris */
 @theme {
-  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
   --color-graphite: #121110;
@@ -58,12 +60,12 @@ html.lenis body {
 }
 
 .eyebrow {
-  @apply font-mono text-[11px] uppercase tracking-[0.2em] text-stone;
+  @apply font-mono text-[12px] uppercase tracking-[0.18em] text-stone;
 }
 
 .glass {
   background: linear-gradient(160deg, rgba(242, 238, 230, 0.07), rgba(28, 27, 25, 0.55));
-  border: 1px solid rgba(92, 200, 176, 0.28);
+  border: 1px solid rgba(242, 238, 230, 0.12);
   box-shadow: inset 0 1px 0 rgba(242, 238, 230, 0.08), 0 30px 60px -30px rgba(0, 0, 0, 0.7);
   backdrop-filter: blur(10px);
 }
