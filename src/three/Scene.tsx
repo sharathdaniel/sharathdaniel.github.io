@@ -1,7 +1,7 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { P, asset, isPoster } from "../lib/state";
+import { P, asset, isPoster, openCard } from "../lib/state";
 import { CARDS, CARD_ASPECT, backTexture, frontTexture } from "./cards";
 
 const { lerp, clamp, damp } = THREE.MathUtils;
@@ -33,6 +33,7 @@ function anchorOf(w: number, h: number, mobile: boolean) {
 
 const tilt = new THREE.Euler();
 const tmp = new THREE.Vector3();
+const proj = new THREE.Vector3();
 
 function Portrait({ onReady }: { onReady: () => void }) {
   const ref = useRef<THREE.Mesh>(null!);
@@ -102,6 +103,44 @@ function Cards() {
   const { w, h, mobile, px, sw } = useLayout();
   const groups = useRef<(THREE.Group | null)[]>([]);
   const hovered = useRef(-1);
+  const lift = useRef<number[]>(CARDS.map(() => 0));
+  const rects = useRef<{ x: number; y: number; r: number; z: number; on: boolean }[]>(CARDS.map(() => ({ x: 0, y: 0, r: 0, z: 0, on: false })));
+
+  // Screen-space picking: the canvas sits under the HTML, so hit-test the cards ourselves.
+  useEffect(() => {
+    const pick = (cx: number, cy: number) => {
+      let best = -1;
+      let bz = -Infinity;
+      rects.current.forEach((r, i) => {
+        if (r.on && Math.abs(cx - r.x) < r.r && Math.abs(cy - r.y) < r.r * CARD_ASPECT && r.z > bz) {
+          best = i;
+          bz = r.z;
+        }
+      });
+      return best;
+    };
+    const blocked = (t: EventTarget | null) => t instanceof Element && !!t.closest("a, button, input, [role=dialog], header, nav");
+    const canPick = () => P.hero < 0.3 || P.contact > 0.7;
+    const onMove = (e: PointerEvent) => {
+      const i = !blocked(e.target) && canPick() ? pick(e.clientX, e.clientY) : -1;
+      if (i !== hovered.current) {
+        hovered.current = i;
+        document.body.style.cursor = i >= 0 ? "pointer" : "";
+      }
+    };
+    const onClick = (e: MouseEvent) => {
+      if (blocked(e.target) || !canPick()) return;
+      const i = pick(e.clientX, e.clientY);
+      if (i >= 0) openCard(P.open === i ? -1 : i);
+      else if (P.open >= 0) openCard(-1);
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("click", onClick);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("click", onClick);
+    };
+  }, []);
   const [tex, setTex] = useState<{ front: THREE.Texture[]; back: (THREE.Texture | null)[] } | null>(null);
   const geo = useMemo(() => new THREE.PlaneGeometry(1.1, 1.1 * CARD_ASPECT), []);
 
@@ -178,17 +217,34 @@ function Cards() {
         scale = lerp(scale, 0.6, Math.min(1, g));
       }
       scale = lerp(scale, mobile ? 1.2 : 1.9, wA);
+      // Clicked card lifts forward in front of the portrait
+      const wO = (lift.current[i] = damp(lift.current[i], P.open === i ? 1 : 0, 6, dt));
+      if (wO > 0.001) {
+        const front = mobile ? new THREE.Vector3(0, h * 0.22, 4) : new THREE.Vector3(anchor.x - 1.9, -0.1, 3.4);
+        pos.lerp(front, wO);
+        scale = lerp(scale, mobile ? 1.1 : 1.3, wO);
+      }
       const intro = smooth(0.15 + i * 0.08, 0.75 + i * 0.08, since);
       const dimAbout = inAbout && wA === 0 ? 0.35 * smooth(0, 0.08, P.about) * (1 - smooth(0.92, 1, P.about)) : 0;
       const vis = Math.max(intro * (1 - out) * (1 - mobileSkillsFade) * (1 - dimAbout), cp);
+      const others = P.open >= 0 && P.open !== i ? 0.3 : 1;
       gr.position.copy(pos);
       gr.scale.setScalar(scale * lerp(0.4, 1, intro) * lerp(0.85, 1, vis));
-      gr.rotation.set(0, Math.PI * smooth(0.12, 0.55, wA) - (pos.x - c.x) * 0.05 * (1 - g), Math.sin(t * 0.6 + i) * 0.03 * (1 - g));
+      gr.rotation.set(0, (Math.PI * smooth(0.12, 0.55, wA) - (pos.x - c.x) * 0.05 * (1 - g)) * (1 - wO), Math.sin(t * 0.6 + i) * 0.03 * (1 - g) * (1 - wO));
+      gr.renderOrder = wO > 0.01 ? 10 : 0;
       gr.visible = vis > 0.01;
-      const hot = hovered.current === i;
+      const rc = rects.current[i];
+      proj.copy(gr.position).project(state.camera);
+      rc.x = (proj.x * 0.5 + 0.5) * sw;
+      rc.y = (-proj.y * 0.5 + 0.5) * state.size.height;
+      rc.r = ((gr.scale.x * 1.1) / 2) * (sw / w) * (10 / (10 - gr.position.z));
+      rc.z = gr.position.z;
+      rc.on = vis > 0.5 && n > i;
+      const hot = hovered.current === i || P.open === i;
       gr.children.forEach((ch) => {
         const mat = (ch as THREE.Mesh).material as THREE.MeshBasicMaterial;
-        mat.opacity = vis;
+        mat.opacity = vis * damp(mat.userData.o ?? 1, others, 6, dt);
+        mat.userData.o = mat.opacity / Math.max(vis, 0.0001);
         mat.color.setRGB(damp(mat.color.r, hot ? 0.85 : 1, 8, dt), damp(mat.color.g, hot ? 1.5 : 1, 8, dt), damp(mat.color.b, hot ? 1.35 : 1, 8, dt));
       });
       any = Math.max(any, vis);
@@ -205,16 +261,6 @@ function Cards() {
           ref={(el) => {
             groups.current[i] = el;
           }}
-          onPointerOver={(e) => {
-            e.stopPropagation();
-            hovered.current = i;
-            document.body.style.cursor = "pointer";
-          }}
-          onPointerOut={() => {
-            if (hovered.current === i) hovered.current = -1;
-            document.body.style.cursor = "";
-          }}
-          onClick={() => (hovered.current = hovered.current === i ? -1 : i)}
         >
           <mesh geometry={geo}>
             <meshBasicMaterial map={tex.front[i]} transparent depthWrite={false} toneMapped={false} />

@@ -1,7 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { CHAPTERS, scrollToCase, scrollToEl, startEngine } from "./lib/engine";
-import { asset, hasWebGL, isPoster, prefersReducedMotion } from "./lib/state";
+import { P, asset, cardBus, hasWebGL, isPoster, openCard, prefersReducedMotion } from "./lib/state";
 
 const Scene = lazy(() => import("./three/Scene"));
 
@@ -25,12 +25,154 @@ const H2 = ({ children, className = "" }: { children: ReactNode; className?: str
 );
 const wrap = "mx-auto w-full max-w-310 px-[clamp(20px,4vw,56px)]";
 
+/** Digits roll into place like a counter. Screen readers get the plain value. */
+function Roll({ value, pad = 1 }: { value: number; pad?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setShown(true), { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const text = String(value).padStart(pad, "0");
+  return (
+    <span ref={ref} className="inline-flex tabular-nums" aria-label={text} role="text">
+      {text.split("").map((d, i) => (
+        <span key={i} className="inline-block h-[1.15em] overflow-hidden leading-[1.15]" aria-hidden="true">
+          <span
+            className="flex flex-col transition-transform duration-[900ms] ease-[cubic-bezier(.2,.8,.2,1)]"
+            style={{ transform: `translateY(-${(shown ? Number(d) : 0) * 1.15}em)`, transitionDelay: `${i * 90}ms` }}
+          >
+            {"0123456789".split("").map((n) => (
+              <span key={n} className="h-[1.15em]">{n}</span>
+            ))}
+          </span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/* Same order as the 3D cards */
+const CARD_PROOFS = [
+  { word: "Angular", proof: "My main framework for six years: an Angular UI component library built from Figma and used across production screens." },
+  { word: "Figma", proof: "Figma to production: Dev Mode handoff, with specifications turned into consistent, pixel-accurate components." },
+  { word: "WCAG 2.1 AA", proof: "Interfaces built to WCAG 2.1 AA and tested with axe, WAVE, NVDA and the keyboard." },
+  { word: "Storybook", proof: "Components documented in Storybook, including StyleBase and a KendoReact app." },
+  { word: "Design tokens", proof: "StyleBase: one set of SCSS tokens drives light, dark and high-contrast themes." },
+  { word: "SCSS", proof: "Structured, framework-agnostic SCSS: tokens, mixins and utilities in a modular architecture." },
+  { word: "TypeScript", proof: "Typed components across the UI layer, in Angular at work and React in my own projects." },
+  { word: "Kendo UI · Syncfusion", proof: "Themed Syncfusion and Kendo UI components to match each project's design." },
+];
+
+function CardPanel() {
+  const [open, setOpen] = useState(-1);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const returnTo = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const on = (e: Event) => {
+      const i = (e as CustomEvent<number>).detail;
+      if (i >= 0 && open < 0) returnTo.current = document.activeElement as HTMLElement;
+      setOpen(i);
+    };
+    cardBus.addEventListener("card", on);
+    return () => cardBus.removeEventListener("card", on);
+  }, [open]);
+  useEffect(() => {
+    if (open < 0) return;
+    closeRef.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && openCard(-1);
+    const onScroll = () => P.hero > 0.3 && P.contact < 0.7 && openCard(-1);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("scroll", onScroll);
+      returnTo.current?.focus?.({ preventScroll: true });
+    };
+  }, [open]);
+  if (open < 0) return null;
+  const c = CARD_PROOFS[open];
+  return (
+    <div
+      role="dialog"
+      aria-labelledby="card-panel-title"
+      className="glass fixed bottom-6 left-1/2 z-50 w-[min(420px,calc(100vw-32px))] -translate-x-1/2 rounded-2xl p-5 md:bottom-10 md:left-auto md:right-[8vw] md:translate-x-0"
+    >
+      <div className="flex items-start justify-between gap-4">
+        <h2 id="card-panel-title" className="text-[20px] font-medium text-paper">
+          {c.word}
+        </h2>
+        <button
+          ref={closeRef}
+          type="button"
+          onClick={() => openCard(-1)}
+          className="rounded-full border border-ash px-3 py-1 text-[13px] text-stone hover:border-verdigris hover:text-paper"
+        >
+          Close <span className="sr-only">(Esc)</span>
+        </button>
+      </div>
+      <p className="mt-3 text-[15px] leading-relaxed text-paper">{c.proof}</p>
+      <p className="mt-4 font-mono text-[12px] uppercase tracking-[0.16em] text-stone" aria-hidden="true">
+        Esc or click the card to put it back
+      </p>
+    </div>
+  );
+}
+
+/** Keyboard route to the 3D cards: buttons that appear when focused. */
+function CardKeys() {
+  return (
+    <div className="sr-only focus-within:not-sr-only focus-within:mt-6 focus-within:flex focus-within:flex-wrap focus-within:gap-2">
+      <p className="w-full text-[13px] text-stone">Skill cards:</p>
+      {CARD_PROOFS.map((c, i) => (
+        <button key={c.word} type="button" onClick={() => openCard(i)} className="rounded-full border border-ash px-3 py-1 text-[13px] text-paper">
+          {c.word}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /* ───────────────────────── Navigation ───────────────────────── */
 
 function Nav() {
   const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
+  const [current, setCurrent] = useState("");
   const firstLink = useRef<HTMLAnchorElement>(null);
+  const bar = useRef<HTMLSpanElement>(null);
+
+  // Progress line and the section that is under the middle of the screen
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (bar.current) bar.current.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
+      const mid = window.innerHeight / 2;
+      let hit = "";
+      for (const id of ["about", "skills", "stylebase", "work", "experience", "process", "contact"]) {
+        const r = document.getElementById(id)?.getBoundingClientRect();
+        if (r && r.top <= mid && r.bottom > mid) hit = id;
+      }
+      const map: Record<string, string> = { about: "about", skills: "about", work: "work", stylebase: "work", contact: "contact" };
+      setCurrent(map[hit] ?? "");
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
 
   useEffect(() => {
     let last = window.scrollY;
@@ -75,8 +217,18 @@ function Nav() {
         </a>
         <div className="hidden items-center gap-8 md:flex">
           {links.map((l) => (
-            <a key={l.id} href={`#${l.id}`} onClick={go(l.id)} className="text-[15px] text-stone transition hover:text-paper">
+            <a
+              key={l.id}
+              href={`#${l.id}`}
+              onClick={go(l.id)}
+              aria-current={current === l.id ? "location" : undefined}
+              className={`relative py-1 text-[15px] transition hover:text-paper ${current === l.id ? "text-paper" : "text-stone"}`}
+            >
               {l.label}
+              <span
+                className={`absolute -bottom-0.5 left-0 h-px w-full origin-left bg-verdigris transition-transform duration-300 ${current === l.id ? "scale-x-100" : "scale-x-0"}`}
+                aria-hidden="true"
+              />
             </a>
           ))}
           <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-ash px-4 py-1.5 text-[15px] text-paper transition hover:border-verdigris hover:text-verdigris">
@@ -90,13 +242,14 @@ function Nav() {
           aria-controls="mobile-menu"
           onClick={() => setOpen((o) => !o)}
         >
-          {open ? "Close" : "Menu"}
+          {open ? "Close" : current ? `Menu · ${links.find((l) => l.id === current)?.label}` : "Menu"}
         </button>
       </nav>
+      <span ref={bar} className="absolute bottom-[-1px] left-0 h-px w-full origin-left scale-x-0 bg-verdigris" aria-hidden="true" />
       {open && (
         <div id="mobile-menu" className="fixed inset-0 top-16 z-40 flex h-[calc(100svh-4rem)] flex-col gap-2 bg-graphite px-6 pt-10 md:hidden">
           {links.map((l, i) => (
-            <a key={l.id} ref={i === 0 ? firstLink : undefined} href={`#${l.id}`} onClick={go(l.id)} className="font-display text-5xl text-paper">
+            <a key={l.id} ref={i === 0 ? firstLink : undefined} href={`#${l.id}`} onClick={go(l.id)} aria-current={current === l.id ? "location" : undefined} className={`font-display text-5xl ${current === l.id ? "text-verdigris" : "text-paper"}`}>
               {l.label}
             </a>
           ))}
@@ -135,7 +288,7 @@ function Rail({ active }: { active: string }) {
 
 /* ───────────────────────── Hero ───────────────────────── */
 
-function Hero({ ready }: { ready: boolean }) {
+function Hero({ ready, cards }: { ready: boolean; cards: boolean }) {
   return (
     <section id="top" className="chapter" data-len="1.5" aria-labelledby="hero-title">
       <div className="chapter-inner relative flex min-h-svh items-end md:items-center">
@@ -174,6 +327,7 @@ function Hero({ ready }: { ready: boolean }) {
                 LinkedIn <Arrow />
               </a>
             </div>
+            {cards && <CardKeys />}
           </div>
         </div>
         <div className="pointer-events-none absolute bottom-8 left-[clamp(20px,4vw,56px)] hidden items-center gap-3 md:flex" aria-hidden="true">
@@ -190,7 +344,7 @@ function Hero({ ready }: { ready: boolean }) {
 /* ───────────────────────── 01 About ───────────────────────── */
 
 const ABOUT_POINTS = [
-  { title: "13 years", body: "of building interfaces for enterprise and government clients in the UK, US, UAE and India." },
+  { title: "13 years", roll: 13, body: "of building interfaces for enterprise and government clients in the UK, US, UAE and India." },
   { title: "Figma to production:", body: "I work with designers to turn specifications into consistent, pixel-accurate components." },
   { title: "Accessible by default:", body: "WCAG 2.1 AA, tested with axe, WAVE and NVDA." },
   { title: "Leading the UI layer:", body: "I have led UI workstreams, reviewed code and mentored junior developers." },
@@ -216,10 +370,10 @@ function About({ step, still }: { step: number; still: boolean }) {
                 >
                   {!still && (
                     <span className="mb-3 block font-mono text-[13px] text-stone" aria-hidden="true">
-                      0{i + 1} / 04
+                      <Roll value={i + 1} pad={2} /> / 04
                     </span>
                   )}
-                  <b className="font-medium text-paper">{p.title}</b> {p.body}
+                  <b className="font-medium text-paper">{"roll" in p ? <><Roll value={p.roll as number} /> years</> : p.title}</b> {p.body}
                 </li>
               ))}
             </ol>
@@ -438,7 +592,7 @@ function Work({ active }: { active: number }) {
             <p className="mt-4 max-w-[52ch] text-stone">Client work is under NDA, so projects are described by sector and region.</p>
           </div>
           <p className="hidden font-mono text-[15px] text-stone md:block" aria-hidden="true">
-            <span className="text-paper">0{active + 1}</span> / 0{CASES.length}
+            <span className="text-paper"><Roll value={active + 1} pad={2} /></span> / 0{CASES.length}
           </p>
         </div>
         <div className={`${wrap} mt-10`}>
@@ -669,9 +823,8 @@ export default function App() {
         </div>
       )}
       <Nav />
-      {motionOk && <Rail active={chapter} />}
       <main id="main" className="relative z-10">
-        <Hero ready={ready} />
+        <Hero ready={ready} cards={use3D && ready} />
         <About step={about} still={!motionOk} />
         <Skills />
         <StyleBase />
@@ -681,6 +834,8 @@ export default function App() {
         <Contact />
       </main>
       <Footer />
+      {motionOk && <Rail active={chapter} />}
+      {use3D && <CardPanel />}
     </>
   );
 }
