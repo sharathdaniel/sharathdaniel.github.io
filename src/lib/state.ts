@@ -8,6 +8,14 @@ export const P = {
   contact: 0, // 0..1 as Contact enters
   pointerX: 0,
   pointerY: 0,
+  open: -1, // index of the skill card lifted forward, or -1
+};
+
+/** Opens or closes a skill card; the 3D scene and the HTML panel both listen. */
+export const cardBus = new EventTarget();
+export const openCard = (i: number) => {
+  P.open = i;
+  cardBus.dispatchEvent(new CustomEvent("card", { detail: i }));
 };
 
 export const prefersReducedMotion = () =>
