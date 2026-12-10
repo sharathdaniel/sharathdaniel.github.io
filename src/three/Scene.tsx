@@ -38,15 +38,15 @@ function Portrait({ onReady }: { onReady: () => void }) {
   const ref = useRef<THREE.Mesh>(null!);
   const group = useRef<THREE.Group>(null!);
   const { w, h, mobile } = useLayout();
-  const [maps, setMaps] = useState<{ depth: THREE.Texture; photo: THREE.Texture } | null>(null);
+  const [maps, setMaps] = useState<{ photo: THREE.Texture } | null>(null);
 
   useEffect(() => {
     const loader = new THREE.TextureLoader();
-    Promise.all([loader.loadAsync(asset("relief/relief-depth.png")), loader.loadAsync(asset("relief/portrait-bw.webp"))]).then(
-      ([depth, photo]) => {
+    loader.loadAsync(asset("relief/portrait-bw.webp")).then(
+      (photo) => {
         photo.colorSpace = THREE.SRGBColorSpace;
         photo.anisotropy = 4;
-        setMaps({ depth, photo });
+        setMaps({ photo });
       }
     );
   }, []);
@@ -57,7 +57,7 @@ function Portrait({ onReady }: { onReady: () => void }) {
     return () => cancelAnimationFrame(id);
   }, [maps, onReady]);
 
-  const geo = useMemo(() => (mobile ? new THREE.PlaneGeometry(2.4, 3, 96, 120) : new THREE.PlaneGeometry(2.4, 3, 168, 210)), [mobile]);
+  const geo = useMemo(() => new THREE.PlaneGeometry(2.4, 3), []);
 
   useFrame((_, dt) => {
     if (!ref.current) return;
@@ -82,7 +82,7 @@ function Portrait({ onReady }: { onReady: () => void }) {
   if (!maps) return null;
   return (
     <group ref={group}>
-      <mesh ref={ref} geometry={geo} position={[0, 0, -0.35]}>
+      <mesh ref={ref} geometry={geo} position={[0, 0, -0.2]}>
         <meshStandardMaterial
           map={maps.photo}
           emissive="#ffffff"
@@ -90,8 +90,6 @@ function Portrait({ onReady }: { onReady: () => void }) {
           emissiveIntensity={0.8}
           roughness={1}
           metalness={0}
-          displacementMap={maps.depth}
-          displacementScale={0.32}
           transparent
           alphaTest={0.02}
         />
