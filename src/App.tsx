@@ -15,9 +15,9 @@ const Arrow = ({ dir = "ne" }: { dir?: "ne" | "down" | "up" }) => (
 );
 
 const btnPrimary =
-  "inline-flex items-center gap-2 rounded-full bg-verdigris px-5 py-3 text-sm font-medium text-graphite transition hover:bg-[#7ad8c3]";
+  "inline-flex items-center gap-2 rounded-full bg-verdigris px-5 py-3 text-[15px] font-medium text-graphite transition hover:bg-[#7ad8c3]";
 const btnGhost =
-  "inline-flex items-center gap-2 rounded-full border border-ash px-5 py-3 text-sm font-medium text-paper transition hover:border-verdigris hover:text-verdigris";
+  "inline-flex items-center gap-2 rounded-full border border-ash px-5 py-3 text-[15px] font-medium text-paper transition hover:border-verdigris hover:text-verdigris";
 
 const Eyebrow = ({ children }: { children: ReactNode }) => <p className="eyebrow">{children}</p>;
 const H2 = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
@@ -75,17 +75,17 @@ function Nav() {
         </a>
         <div className="hidden items-center gap-8 md:flex">
           {links.map((l) => (
-            <a key={l.id} href={`#${l.id}`} onClick={go(l.id)} className="text-sm text-stone transition hover:text-paper">
+            <a key={l.id} href={`#${l.id}`} onClick={go(l.id)} className="text-[15px] text-stone transition hover:text-paper">
               {l.label}
             </a>
           ))}
-          <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-ash px-4 py-1.5 text-sm text-paper transition hover:border-verdigris hover:text-verdigris">
+          <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-ash px-4 py-1.5 text-[15px] text-paper transition hover:border-verdigris hover:text-verdigris">
             LinkedIn <Arrow />
           </a>
         </div>
         <button
           type="button"
-          className="rounded-full border border-ash px-4 py-1.5 text-sm md:hidden"
+          className="rounded-full border border-ash px-4 py-1.5 text-[15px] md:hidden"
           aria-expanded={open}
           aria-controls="mobile-menu"
           onClick={() => setOpen((o) => !o)}
@@ -123,7 +123,7 @@ function Rail({ active }: { active: string }) {
           aria-current={active === c.id ? "true" : undefined}
           className="group flex items-center justify-end gap-3 py-0.5"
         >
-          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-stone opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
+          <span className="font-mono text-[12px] uppercase tracking-[0.16em] text-stone opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
             {String(i + 1).padStart(2, "0")} {c.label}
           </span>
           <span className={`block w-0.5 rounded-full transition-all duration-500 ${active === c.id ? "h-8 bg-verdigris" : "h-4 bg-ash group-hover:bg-stone"}`} />
@@ -153,7 +153,7 @@ function Hero({ ready }: { ready: boolean }) {
               <br />
               Daniel
             </h1>
-            <p className="mt-7 max-w-[30ch] text-[clamp(17px,1.5vw,20px)] leading-normal text-paper/90">
+            <p className="mt-7 max-w-[30ch] text-[20px] leading-normal text-paper">
               I turn Figma designs into accessible, reusable UI components and design systems.
             </p>
             <p className="mt-6 inline-flex items-center gap-2.5 rounded-full border border-ash bg-soot/60 px-3.5 py-1.5 text-[13px] text-stone">
@@ -210,12 +210,12 @@ function About({ step, still }: { step: number; still: boolean }) {
               {ABOUT_POINTS.map((p, i) => (
                 <li
                   key={p.title}
-                  className={`text-lg leading-relaxed text-paper/85 transition-all duration-500 ${
+                  className={`text-[17px] leading-relaxed text-paper transition-all duration-500 ${
                     still ? "" : `col-start-1 row-start-1 ${i === step ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"}`
                   }`}
                 >
                   {!still && (
-                    <span className="mb-3 block font-mono text-xs text-verdigris" aria-hidden="true">
+                    <span className="mb-3 block font-mono text-[13px] text-stone" aria-hidden="true">
                       0{i + 1} / 04
                     </span>
                   )}
@@ -223,7 +223,7 @@ function About({ step, still }: { step: number; still: boolean }) {
                 </li>
               ))}
             </ol>
-            <p className="mt-10 font-mono text-xs uppercase tracking-[0.16em] text-stone">English (C1) · German (learning)</p>
+            <p className="mt-10 text-[15px] text-stone">English (C1) · German (learning)</p>
           </div>
         </div>
       </div>
@@ -260,10 +260,10 @@ function Skills() {
           <div className="mt-10 grid gap-10 md:mt-[clamp(120px,17vh,200px)] md:grid-cols-3 md:gap-8">
             {SKILLS.map((col) => (
               <div key={col.title} data-col className="border-t border-ash pt-5">
-                <h3 className="font-mono text-xs uppercase tracking-[0.18em] text-verdigris">{col.title}</h3>
+                <h3 className="text-[17px] font-medium text-paper">{col.title}</h3>
                 <ul className="mt-4 space-y-2.5">
                   {col.items.map((it) => (
-                    <li key={it} data-item className="text-[17px] text-paper/90">
+                    <li key={it} data-item className="text-[17px] text-paper">
                       {it}
                     </li>
                   ))}
@@ -299,7 +299,7 @@ function StyleBase() {
             <H2 className="mt-5">
               <span id="sb-title">StyleBase: one set of tokens, every theme.</span>
             </H2>
-            <p className="mt-6 max-w-[52ch] text-lg leading-relaxed text-paper/85">
+            <p className="mt-6 max-w-[52ch] text-[17px] leading-relaxed text-paper">
               A framework-agnostic SCSS foundation for token-driven design systems: tokens, mixins and utilities in a modular architecture,
               documented in Storybook.
             </p>
@@ -328,16 +328,16 @@ function StyleBase() {
                   style={{ "--i": i, "--ai": Math.abs(i), background: t.bg, color: t.fg, border: `1.5px solid ${t.border}`, zIndex: i === 0 ? 2 : 1 } as CSSProperties}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-[11px] uppercase tracking-[0.16em]" style={{ color: t.sub }}>
+                    <span className="font-mono text-[12px] uppercase tracking-[0.16em]" style={{ color: t.sub }}>
                       {t.name}
                     </span>
                     <span className="h-6 w-6 rounded-full" style={{ background: t.accent }} />
                   </div>
-                  <p className="mt-8 font-mono text-sm">color.accent</p>
+                  <p className="mt-8 font-mono text-[15px]">color.accent</p>
                   <p className="font-mono text-xs" style={{ color: t.sub }}>
                     {t.accent}
                   </p>
-                  <span className="mt-8 inline-flex rounded-full px-4 py-2 text-sm font-medium" style={{ background: t.accent, color: t.btnFg }}>
+                  <span className="mt-8 inline-flex rounded-full px-4 py-2 text-[15px] font-medium" style={{ background: t.accent, color: t.btnFg }}>
                     Primary action
                   </span>
                 </div>
@@ -437,8 +437,8 @@ function Work({ active }: { active: number }) {
             </H2>
             <p className="mt-4 max-w-[52ch] text-stone">Client work is under NDA, so projects are described by sector and region.</p>
           </div>
-          <p className="hidden font-mono text-sm text-stone md:block" aria-hidden="true">
-            <span className="text-verdigris">0{active + 1}</span> / 0{CASES.length}
+          <p className="hidden font-mono text-[15px] text-stone md:block" aria-hidden="true">
+            <span className="text-paper">0{active + 1}</span> / 0{CASES.length}
           </p>
         </div>
         <div className={`${wrap} mt-10`}>
@@ -457,16 +457,16 @@ function Work({ active }: { active: number }) {
                 </div>
                 <div className="case-detail mt-5">
                   <p className="eyebrow">{c.sector}</p>
-                  <h3 id={`case-${i}`} className="mt-2 font-display text-3xl text-paper">
+                  <h3 id={`case-${i}`} className="mt-2 text-[20px] font-medium tracking-[-0.01em] text-paper">
                     {c.title}
                   </h3>
                   <dl className="mt-4 grid gap-3 text-[15px] sm:grid-cols-[auto_1fr] sm:gap-x-5">
                     <dt className="text-stone">My role</dt>
-                    <dd className="text-paper/90">{c.role}</dd>
+                    <dd className="text-paper">{c.role}</dd>
                     <dt className="text-stone">What I built</dt>
-                    <dd className="text-paper/90">{c.built}</dd>
+                    <dd className="text-paper">{c.built}</dd>
                     <dt className="text-stone">Stack</dt>
-                    <dd className="font-mono text-[13px] text-verdigris">{c.stack}</dd>
+                    <dd className="text-paper">{c.stack}</dd>
                   </dl>
                 </div>
               </article>
@@ -510,11 +510,11 @@ function Experience() {
           {ROLES.map((r) => (
             <li key={r.role} data-role className="relative grid gap-2 md:grid-cols-[200px_1fr] md:gap-12">
               <span className="absolute -left-[36px] top-2 h-2 w-2 rounded-full bg-verdigris md:left-[196px]" aria-hidden="true" />
-              <p className="font-mono text-sm text-stone md:pt-1">{r.when}</p>
+              <p className="font-mono text-[13px] text-stone md:pt-1">{r.when}</p>
               <div className="md:pl-2">
-                <h3 className="font-display text-[clamp(28px,3vw,40px)] leading-tight text-paper">{r.role}</h3>
-                <p className="mt-1 font-mono text-xs uppercase tracking-[0.16em] text-verdigris">{r.where}</p>
-                {r.text !== "Education." && <p className="mt-3 max-w-[60ch] leading-relaxed text-paper/80">{r.text}</p>}
+                <h3 className="text-[20px] font-medium tracking-[-0.01em] text-paper">{r.role}</h3>
+                <p className="mt-1 text-[15px] text-stone">{r.where}</p>
+                {r.text !== "Education." && <p className="mt-3 max-w-[60ch] leading-relaxed text-paper">{r.text}</p>}
               </div>
             </li>
           ))}
@@ -559,10 +559,10 @@ function Process({ lit }: { lit: number }) {
                       on ? "border-verdigris! shadow-[0_0_32px_-8px_rgba(92,200,176,0.55)]" : "opacity-60"
                     }`}
                   >
-                    <span className="font-mono text-xs text-verdigris">0{i + 1}</span>
-                    <p className="mt-1 text-lg font-medium text-paper">{s.name}</p>
+                    <span className="font-mono text-[13px] text-stone">0{i + 1}</span>
+                    <p className="mt-1 text-[17px] font-medium text-paper">{s.name}</p>
                   </div>
-                  <p className={`mt-3 px-1 text-sm leading-relaxed text-stone transition-all duration-500 ${on ? "opacity-100" : "opacity-0"}`}>
+                  <p className={`mt-3 px-1 text-[15px] leading-relaxed text-stone transition-all duration-500 ${on ? "opacity-100" : "opacity-0"}`}>
                     {s.name} {s.text}
                   </p>
                 </li>
@@ -586,7 +586,7 @@ function Contact() {
           <H2 className="mt-5">
             <span id="contact-title">Let's build accessible interfaces together.</span>
           </H2>
-          <p className="mt-6 max-w-[44ch] text-lg leading-relaxed text-paper/85">
+          <p className="mt-6 max-w-[44ch] text-[17px] leading-relaxed text-paper">
             Available now for Senior UI Engineer roles, hybrid in the Munich area or remote.
           </p>
           <div className="mt-10 flex flex-wrap gap-4">
@@ -606,7 +606,7 @@ function Contact() {
 function Footer() {
   return (
     <footer className="relative border-t border-ash py-10">
-      <div className={`${wrap} flex flex-wrap items-center justify-between gap-4 text-sm text-stone`}>
+      <div className={`${wrap} flex flex-wrap items-center justify-between gap-4 text-[15px] text-stone`}>
         <p>Designed and built by Sharath Daniel. Built with React, Three.js and GSAP.</p>
         <a
           href="#top"
