@@ -85,7 +85,7 @@ export function backTexture(big: string, small: string) {
   c.height = H;
   const ctx = c.getContext("2d")!;
   glass(ctx);
-  ctx.fillStyle = "#5CC8B0";
+  ctx.fillStyle = "#D9A441";
   let size = 150;
   ctx.font = `600 ${size}px "Bricolage Grotesque", Geist, sans-serif`;
   while (ctx.measureText(big).width > W - 88 && size > 60) {
