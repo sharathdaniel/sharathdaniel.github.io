@@ -3,20 +3,20 @@
 @font-face { font-family: "Geist Fallback"; src: local("Arial"), local("Helvetica"); size-adjust: 104%; ascent-override: 92%; descent-override: 22%; }
 @import "tailwindcss";
 
-/* Palette: Darkroom (warm graphite neutrals, safelight amber accent) */
+/* Palette: navy neutrals from the logo tile (#151E29), cyanotype blue accent that sits beside the logo blue */
 @theme {
   --font-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Bricolage Grotesque", "Bricolage Fallback", "Geist", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
-  --color-graphite: #121110;
-  --color-soot: #1c1b19;
-  --color-ash: #2e2c29;
-  --color-paper: #f2eee6;
-  --color-stone: #a8a29a;
-  --color-amber: #d9a441;
-  --color-amber-hover: #e5b65e;
-  --color-line-strong: #6b665e;
+  --color-graphite: #0e131a;
+  --color-soot: #151e29;
+  --color-ash: #263241;
+  --color-paper: #eef2f6;
+  --color-stone: #9aa6b5;
+  --color-brand: #7a9cc6;
+  --color-brand-bright: #9bb6d8;
+  --color-line-strong: #5b6b7e;
 }
 
 @layer base {
@@ -28,8 +28,8 @@
     text-rendering: optimizeLegibility;
   }
   html {
-    caret-color: var(--color-amber);
-    accent-color: var(--color-amber);
+    caret-color: var(--color-brand);
+    accent-color: var(--color-brand);
     scrollbar-color: var(--color-ash) var(--color-graphite);
   }
   ::-webkit-scrollbar { width: 10px; }
@@ -37,11 +37,11 @@
   ::-webkit-scrollbar-thumb { background: var(--color-ash); border-radius: 8px; border: 2px solid var(--color-graphite); }
   ::-webkit-scrollbar-thumb:hover { background: var(--color-line-strong); }
   ::selection {
-    background: rgba(217, 164, 65, 0.3);
+    background: rgba(122, 156, 198, 0.35);
     color: var(--color-paper);
   }
   :focus-visible {
-    outline: 2px solid var(--color-amber);
+    outline: 2px solid var(--color-brand);
     outline-offset: 3px;
     border-radius: 4px;
   }
@@ -78,9 +78,9 @@ html.lenis body {
 }
 
 .glass {
-  background: linear-gradient(160deg, rgba(242, 238, 230, 0.07), rgba(28, 27, 25, 0.55));
-  border: 1px solid rgba(242, 238, 230, 0.12);
-  box-shadow: inset 0 1px 0 rgba(242, 238, 230, 0.08), 0 30px 60px -30px rgba(0, 0, 0, 0.7);
+  background: linear-gradient(160deg, rgba(238, 242, 246, 0.07), rgba(21, 30, 41, 0.6));
+  border: 1px solid rgba(238, 242, 246, 0.12);
+  box-shadow: inset 0 1px 0 rgba(238, 242, 246, 0.08), 0 30px 60px -30px rgba(0, 0, 0, 0.7);
   backdrop-filter: blur(10px);
 }
 
@@ -115,6 +115,26 @@ html.lenis body {
   60% { transform: scaleY(1); opacity: 1; }
   100% { transform: scaleY(1); opacity: 0; }
 }
+
+/* Logo: boots like a terminal on load (dots, S, chevrons draw, cursor blinks); chevrons nudge on hover */
+.logo { border-radius: 24%; overflow: visible; }
+.logo-dot, .logo-s, .logo-chev, .logo-cursor { transform-box: fill-box; }
+.logo-chev { transform-origin: left center; transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.logo-chev path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.motion-ok .logo-intro .logo-dot { animation: logo-pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-origin: center; }
+.motion-ok .logo-intro .logo-dot:nth-of-type(2) { animation-delay: 0.12s; }
+.motion-ok .logo-intro .logo-s { animation: logo-rise 0.45s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.motion-ok .logo-intro .logo-chev path { animation: logo-draw 0.4s 0.55s cubic-bezier(0.5, 0, 0.2, 1) both; }
+.motion-ok .logo-intro .logo-chev path:nth-child(2) { animation-delay: 0.7s; }
+.motion-ok .logo-intro .logo-cursor { animation: logo-blink 0.5s 1s steps(1) 3 both; }
+.motion-ok .logo-link:hover .logo-chev,
+.motion-ok .logo-link:focus-visible .logo-chev { transform: translateX(8%); }
+.motion-ok .logo-link:hover .logo-cursor { animation: logo-blink 0.9s steps(1) infinite; }
+.poster-mode .logo * { animation: none !important; }
+@keyframes logo-pop { from { transform: scale(0); } }
+@keyframes logo-rise { from { opacity: 0; transform: translateY(12%); } }
+@keyframes logo-draw { from { stroke-dashoffset: 1; } }
+@keyframes logo-blink { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 1; } }
 
 /* StyleBase theme fan */
 #stylebase { --s: 0.62; }

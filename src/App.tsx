@@ -15,9 +15,9 @@ const Arrow = ({ dir = "ne" }: { dir?: "ne" | "down" | "up" }) => (
 );
 
 const btnPrimary =
-  "inline-flex items-center gap-2 rounded-full bg-amber px-5 py-3 text-[15px] font-medium text-graphite transition hover:bg-[#E5B65E]";
+  "inline-flex items-center gap-2 rounded-full bg-brand px-5 py-3 text-[15px] font-medium text-graphite transition hover:bg-brand-bright";
 const btnGhost =
-  "inline-flex items-center gap-2 rounded-full border border-ash px-5 py-3 text-[15px] font-medium text-paper transition hover:border-amber hover:text-amber";
+  "inline-flex items-center gap-2 rounded-full border border-ash px-5 py-3 text-[15px] font-medium text-paper transition hover:border-brand-bright hover:text-brand-bright";
 
 const Eyebrow = ({ children }: { children: ReactNode }) => <p className="eyebrow">{children}</p>;
 const H2 = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
@@ -109,7 +109,7 @@ function CardPanel() {
           ref={closeRef}
           type="button"
           onClick={() => openCard(-1)}
-          className="rounded-full border border-ash px-3 py-1 text-[13px] text-stone hover:border-amber hover:text-paper"
+          className="rounded-full border border-ash px-3 py-1 text-[13px] text-stone hover:border-brand-bright hover:text-paper"
         >
           Close <span className="sr-only">(Esc)</span>
         </button>
@@ -137,6 +137,43 @@ function CardKeys() {
 }
 
 /* ───────────────────────── Navigation ───────────────────────── */
+
+const S_PATH =
+  "M59.9 168.0Q51.4 168.0 42.2 166.8Q33.0 165.5 24.7 163.2Q16.4 160.9 9.8 157.7Q4.1 155.1 1.8 150.4Q-0.5 145.8 0.1 140.8Q0.7 135.7 3.7 131.8Q6.7 127.9 11.5 126.5Q16.4 125.1 22.4 127.9Q30.5 131.8 40.7 133.9Q50.9 136.1 59.9 136.1Q73.8 136.1 79.4 132.3Q84.9 128.5 84.9 123.0Q84.9 118.2 81.0 115.2Q77.1 112.3 67.1 110.2L42.5 104.9Q22.1 100.5 12.2 90.0Q2.3 79.5 2.3 62.7Q2.3 51.7 6.8 42.7Q11.4 33.8 19.8 27.4Q28.1 21.0 39.7 17.5Q51.2 14.0 65.4 14.0Q76.3 14.0 87.6 16.5Q98.9 19.0 107.3 23.8Q112.2 26.4 114.3 30.9Q116.4 35.3 115.9 40.0Q115.4 44.7 112.6 48.3Q109.8 51.9 105.0 53.1Q100.2 54.3 93.6 51.6Q87.4 48.8 79.8 47.3Q72.2 45.9 64.9 45.9Q57.0 45.9 51.5 47.8Q46.0 49.7 43.2 53.0Q40.4 56.4 40.4 60.8Q40.4 65.4 44.1 68.4Q47.8 71.5 57.7 73.5L82.2 78.8Q102.8 83.2 112.9 93.4Q123.0 103.6 123.0 119.9Q123.0 130.9 118.6 139.7Q114.1 148.6 105.9 154.9Q97.6 161.2 86.0 164.6Q74.4 168.0 59.9 168.0Z";
+
+/** The S terminal mark, inline so its parts can animate (see .logo in index.css). */
+function Logo({ size, intro = false }: { size: number; intro?: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 400 400"
+      width={size}
+      height={size}
+      aria-hidden="true"
+      focusable="false"
+      className={`logo shrink-0 ${intro ? "logo-intro" : ""}`}
+    >
+      <rect width="400" height="400" rx="96" fill="#151E29" />
+      <circle className="logo-dot" cx="62" cy="57" r="18" fill="#3B82F6" />
+      <circle className="logo-dot" cx="114" cy="57" r="18" fill="#3B82F6" />
+      <g transform="translate(62 105)">
+        <path className="logo-s" fill="#FFFFFF" d={S_PATH} />
+        <g className="logo-chev" fill="none" stroke="#FFFFFF" strokeWidth="28" strokeLinecap="round" strokeLinejoin="round">
+          <path pathLength={1} d="M149.0 29.4 L199.4 91.0 L149.0 152.6" />
+          <path pathLength={1} d="M199.0 14.0 L262.0 91.0 L199.0 168.0" />
+        </g>
+      </g>
+      <path
+        className="logo-cursor"
+        d="M340 292 L340 340 L292 340"
+        fill="none"
+        stroke="#3B82F6"
+        strokeWidth="28"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 function Nav() {
   const [hidden, setHidden] = useState(false);
@@ -212,7 +249,8 @@ function Nav() {
       }`}
     >
       <nav aria-label="Main" className={`${wrap} flex h-16 items-center justify-between`}>
-        <a href="#top" onClick={go("top")} className="font-medium tracking-[-0.01em] text-paper">
+        <a href="#top" onClick={go("top")} className="logo-link flex items-center gap-2.5 font-medium tracking-[-0.01em] text-paper">
+          <Logo size={28} intro />
           Sharath Daniel
         </a>
         <div className="hidden items-center gap-8 md:flex">
@@ -226,12 +264,12 @@ function Nav() {
             >
               {l.label}
               <span
-                className={`absolute -bottom-0.5 left-0 h-px w-full origin-left bg-amber transition-transform duration-300 ${current === l.id ? "scale-x-100" : "scale-x-0"}`}
+                className={`absolute -bottom-0.5 left-0 h-px w-full origin-left bg-brand transition-transform duration-300 ${current === l.id ? "scale-x-100" : "scale-x-0"}`}
                 aria-hidden="true"
               />
             </a>
           ))}
-          <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-ash px-4 py-1.5 text-[15px] text-paper transition hover:border-amber hover:text-amber">
+          <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-ash px-4 py-1.5 text-[15px] text-paper transition hover:border-brand-bright hover:text-brand-bright">
             LinkedIn <Arrow />
           </a>
         </div>
@@ -245,11 +283,11 @@ function Nav() {
           {open ? "Close" : current ? `Menu · ${links.find((l) => l.id === current)?.label}` : "Menu"}
         </button>
       </nav>
-      <span ref={bar} className="absolute bottom-[-1px] left-0 h-px w-full origin-left scale-x-0 bg-amber" aria-hidden="true" />
+      <span ref={bar} className="absolute bottom-[-1px] left-0 h-px w-full origin-left scale-x-0 bg-brand" aria-hidden="true" />
       {open && (
         <div id="mobile-menu" className="fixed inset-0 top-16 z-40 flex h-[calc(100svh-4rem)] flex-col gap-2 bg-graphite px-6 pt-10 md:hidden">
           {links.map((l, i) => (
-            <a key={l.id} ref={i === 0 ? firstLink : undefined} href={`#${l.id}`} onClick={go(l.id)} aria-current={current === l.id ? "location" : undefined} className={`font-display text-5xl ${current === l.id ? "text-amber" : "text-paper"}`}>
+            <a key={l.id} ref={i === 0 ? firstLink : undefined} href={`#${l.id}`} onClick={go(l.id)} aria-current={current === l.id ? "location" : undefined} className={`font-display text-5xl ${current === l.id ? "text-brand" : "text-paper"}`}>
               {l.label}
             </a>
           ))}
@@ -279,7 +317,7 @@ function Rail({ active }: { active: string }) {
           <span className="font-mono text-[12px] uppercase tracking-[0.16em] text-stone opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
             {String(i + 1).padStart(2, "0")} {c.label}
           </span>
-          <span className={`block w-0.5 rounded-full transition-all duration-500 ${active === c.id ? "h-8 bg-amber" : "h-4 bg-ash group-hover:bg-stone"}`} />
+          <span className={`block w-0.5 rounded-full transition-all duration-500 ${active === c.id ? "h-8 bg-brand" : "h-4 bg-ash group-hover:bg-stone"}`} />
         </a>
       ))}
     </nav>
@@ -299,7 +337,7 @@ function Hero({ ready, cards }: { ready: boolean; cards: boolean }) {
         <div className={`${wrap} stack-pb relative`}>
           <div id="hero-copy" className="max-w-[34rem]">
             <p className="eyebrow flex items-center gap-3">
-              <span className="h-1.5 w-1.5 rounded-full bg-amber" aria-hidden="true" /> Senior UI Engineer
+              <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" /> Senior UI Engineer
             </p>
             <h1 id="hero-title" className="mt-6 font-display text-[clamp(48px,8vw,112px)] leading-[0.95] tracking-[-0.035em] text-paper">
               Sharath
@@ -310,7 +348,7 @@ function Hero({ ready, cards }: { ready: boolean; cards: boolean }) {
               I turn Figma designs into accessible, reusable UI components and design systems.
             </p>
             <p className="mt-6 inline-flex items-center gap-2.5 rounded-full border border-ash bg-soot/60 px-3.5 py-1.5 text-[13px] text-stone">
-              <span className="h-2 w-2 rounded-full bg-amber" aria-hidden="true" /> Available now · Munich area, hybrid or remote
+              <span className="h-2 w-2 rounded-full bg-brand" aria-hidden="true" /> Available now · Munich area, hybrid or remote
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a
@@ -332,7 +370,7 @@ function Hero({ ready, cards }: { ready: boolean; cards: boolean }) {
         </div>
         <div className="pointer-events-none absolute bottom-8 left-[clamp(20px,4vw,56px)] hidden items-center gap-3 md:flex" aria-hidden="true">
           <span className="block h-10 w-px overflow-hidden bg-ash">
-            <span className="scroll-hint-line block h-full w-full bg-amber" />
+            <span className="scroll-hint-line block h-full w-full bg-brand" />
           </span>
           <span className="eyebrow">Scroll</span>
         </div>
@@ -438,8 +476,8 @@ function Skills() {
 /* ───────────────────────── 03 StyleBase ───────────────────────── */
 
 const THEMES = [
-  { name: "Light", bg: "#F2EEE6", fg: "#121110", sub: "#5b5650", accent: "#1F7F6B", btnFg: "#ffffff", border: "#d9d3c8" },
-  { name: "Dark", bg: "#1C1B19", fg: "#F2EEE6", sub: "#A8A29A", accent: "#D9A441", btnFg: "#121110", border: "#3a3834" },
+  { name: "Light", bg: "#EEF2F6", fg: "#0E131A", sub: "#4A5568", accent: "#2563EB", btnFg: "#ffffff", border: "#CBD5E1" },
+  { name: "Dark", bg: "#151E29", fg: "#EEF2F6", sub: "#9AA6B5", accent: "#3B82F6", btnFg: "#0E131A", border: "#263241" },
   { name: "High contrast", bg: "#000000", fg: "#FFFFFF", sub: "#FFFFFF", accent: "#FFD400", btnFg: "#000000", border: "#FFFFFF" },
 ];
 
@@ -506,7 +544,7 @@ function StyleBase() {
 
 /* ───────────────────────── 04 Work ───────────────────────── */
 
-const W = { stroke: "#D9A441", strokeWidth: 1.5, fill: "none", strokeLinecap: "round" as const };
+const W = { stroke: "#9BB6D8", strokeWidth: 1.5, fill: "none", strokeLinecap: "round" as const };
 const Wire = ({ kind }: { kind: number }) => (
   <svg viewBox="0 0 320 190" className="h-auto w-full" aria-hidden="true">
     <rect x="8" y="8" width="304" height="174" rx="10" {...W} opacity="0.5" />
@@ -660,10 +698,10 @@ function Experience() {
         </H2>
         <ol id="exp-list" className="relative mt-14 space-y-14 pl-8 md:pl-0">
           <span className="absolute bottom-0 left-0 top-2 w-px bg-ash md:left-[200px]" aria-hidden="true" />
-          <span id="exp-line" className="absolute bottom-0 left-0 top-2 w-px origin-top bg-amber md:left-[200px]" aria-hidden="true" />
+          <span id="exp-line" className="absolute bottom-0 left-0 top-2 w-px origin-top bg-brand md:left-[200px]" aria-hidden="true" />
           {ROLES.map((r) => (
             <li key={r.role} data-role className="relative grid gap-2 md:grid-cols-[200px_1fr] md:gap-12">
-              <span className="absolute -left-[36px] top-2 h-2 w-2 rounded-full bg-amber md:left-[196px]" aria-hidden="true" />
+              <span className="absolute -left-[36px] top-2 h-2 w-2 rounded-full bg-brand md:left-[196px]" aria-hidden="true" />
               <p className="font-mono text-[13px] text-stone md:pt-1">{r.when}</p>
               <div className="md:pl-2">
                 <h3 className="text-[20px] font-medium tracking-[-0.01em] text-paper">{r.role}</h3>
@@ -700,7 +738,7 @@ function Process({ lit }: { lit: number }) {
           <ol className="relative mt-14 grid gap-4 md:grid-cols-5">
             <span className="absolute left-0 right-0 top-[38px] hidden h-px bg-ash md:block" aria-hidden="true" />
             <span
-              className="absolute left-0 top-[38px] hidden h-px bg-amber transition-all duration-500 md:block"
+              className="absolute left-0 top-[38px] hidden h-px bg-brand transition-all duration-500 md:block"
               style={{ width: `${Math.min(100, (lit / STEPS.length) * 100)}%` }}
               aria-hidden="true"
             />
@@ -710,7 +748,7 @@ function Process({ lit }: { lit: number }) {
                 <li key={s.name} className="relative">
                   <div
                     className={`glass rounded-2xl px-4 py-5 transition-all duration-500 ${
-                      on ? "border-amber!" : "border-[#6B665E]!"
+                      on ? "border-brand!" : "border-line-strong!"
                     }`}
                   >
                     <span className="font-mono text-[13px] text-stone">0{i + 1}</span>
@@ -761,14 +799,17 @@ function Footer() {
   return (
     <footer className="relative border-t border-ash py-10">
       <div className={`${wrap} flex flex-wrap items-center justify-between gap-4 text-[15px] text-stone`}>
-        <p>Designed and built by Sharath Daniel. Built with React, Three.js and GSAP.</p>
+        <p className="flex items-center gap-2.5">
+          <Logo size={22} />
+          Designed and built by Sharath Daniel. Built with React, Three.js and GSAP.
+        </p>
         <a
           href="#top"
           onClick={(e) => {
             e.preventDefault();
             scrollToEl("top");
           }}
-          className="inline-flex items-center gap-1.5 text-paper hover:text-amber"
+          className="inline-flex items-center gap-1.5 text-paper hover:text-brand-bright"
         >
           Back to top <Arrow dir="up" />
         </a>
@@ -808,7 +849,7 @@ export default function App() {
 
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-amber focus:px-4 focus:py-2 focus:text-graphite">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-brand focus:px-4 focus:py-2 focus:text-graphite">
         Skip to content
       </a>
       {mount3D && (
