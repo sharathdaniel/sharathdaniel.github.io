@@ -14,7 +14,7 @@
   --color-on-surface: #e6e8eb;              /* fg */
   --color-on-surface-variant: #b6bdc7;      /* fg-2 */
   --color-fg-muted: #8a94a3;                /* fg-3 */
-  --color-fg-dim: #525c6b;                  /* fg-4 */
+  --color-fg-dim: #7d8798;                  /* fg-4: 4.6:1+ on every surface (WCAG AA) */
   --color-line: #1c2530;                    /* hairlines */
   --color-line-strong: #25313f;
   --color-primary: #3b82f6;                 /* accent */
@@ -28,8 +28,20 @@
 }
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
   body {
     @apply bg-surface text-on-surface font-sans antialiased;
