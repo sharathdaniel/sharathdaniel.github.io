@@ -37,7 +37,7 @@ function glass(ctx: CanvasRenderingContext2D) {
   ctx.fillStyle = g;
   ctx.fill();
   ctx.lineWidth = 3;
-  ctx.strokeStyle = "rgba(92,200,176,0.55)";
+  ctx.strokeStyle = "rgba(242,238,230,0.22)";
   ctx.stroke();
   // top sheen
   roundRect(ctx, 6, 6, W - 12, 3, 2);
@@ -61,9 +61,9 @@ export function frontTexture(word: string) {
   // small icon square
   roundRect(ctx, 44, 44, 58, 58, 14);
   ctx.lineWidth = 3;
-  ctx.strokeStyle = "rgba(92,200,176,0.8)";
+  ctx.strokeStyle = "rgba(242,238,230,0.45)";
   ctx.stroke();
-  ctx.fillStyle = "rgba(92,200,176,0.9)";
+  ctx.fillStyle = "rgba(242,238,230,0.7)";
   ctx.beginPath();
   ctx.arc(73, 73, 7, 0, Math.PI * 2);
   ctx.fill();
@@ -95,7 +95,7 @@ export function backTexture(big: string, small: string) {
   ctx.textAlign = "center";
   ctx.fillText(big, W / 2, H / 2 + size * 0.28);
   ctx.fillStyle = "#A8A29A";
-  ctx.font = `500 26px "JetBrains Mono", monospace`;
+  ctx.font = `500 26px Geist, system-ui, sans-serif`;
   ctx.fillText(small.toUpperCase(), W / 2, H - 46);
   return tex(c);
 }
