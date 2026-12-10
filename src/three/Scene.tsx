@@ -112,7 +112,6 @@ function Cards() {
     Promise.all([
       document.fonts.load('500 50px "Geist"'),
       document.fonts.load('150px "Instrument Serif"'),
-      document.fonts.load('26px "JetBrains Mono"'),
     ])
       .catch(() => null)
       .then(() => {
@@ -188,11 +187,11 @@ function Cards() {
       gr.scale.setScalar(scale * lerp(0.4, 1, intro) * lerp(0.85, 1, vis));
       gr.rotation.set(0, Math.PI * smooth(0.12, 0.55, wA) - (pos.x - c.x) * 0.05 * (1 - g), Math.sin(t * 0.6 + i) * 0.03 * (1 - g));
       gr.visible = vis > 0.01;
-      const hot = hovered.current === i ? 1.45 : 1;
+      const hot = hovered.current === i;
       gr.children.forEach((ch) => {
         const mat = (ch as THREE.Mesh).material as THREE.MeshBasicMaterial;
         mat.opacity = vis;
-        mat.color.setScalar(damp(mat.color.r, hot, 8, dt));
+        mat.color.setRGB(damp(mat.color.r, hot ? 0.85 : 1, 8, dt), damp(mat.color.g, hot ? 1.5 : 1, 8, dt), damp(mat.color.b, hot ? 1.35 : 1, 8, dt));
       });
       any = Math.max(any, vis);
     }
@@ -250,7 +249,7 @@ function Particles() {
   useFrame((state) => {
     const o = Math.sin(Math.PI * clamp(P.exp, 0, 1));
     const m = ref.current.material as THREE.PointsMaterial;
-    m.opacity = o * 0.7;
+    m.opacity = o * 0.4;
     ref.current.visible = o > 0.01;
     ref.current.rotation.y = state.clock.elapsedTime * 0.02;
     ref.current.position.y = Math.sin(state.clock.elapsedTime * 0.1) * 0.3;
