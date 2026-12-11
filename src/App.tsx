@@ -677,13 +677,13 @@ const ROLES = [
     when: "2020 – 2026",
     role: "Lead Front-End Developer",
     where: "Experion Technologies",
-    text: "Built an Angular component library from Figma, themed Syncfusion and Kendo UI, built to WCAG 2.1 AA, led the UI workstream and mentored two developers.",
+    text: "Built an Angular component library from Figma, themed Syncfusion and Kendo UI, built to WCAG 2.1 AA and led the UI workstream.",
   },
   {
     when: "2013 – 2020",
     role: "UI Developer",
     where: "Verbat Technologies",
-    text: "Turned designs and wireframes into accessible, responsive portals for government and enterprise clients.",
+    text: "Turned designs and wireframes into accessible, responsive portals for government and enterprise clients, and mentored two developers.",
   },
   { when: "2012", role: "BSc Computer Science", where: "University of Kerala", text: "Education." },
 ];
