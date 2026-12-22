@@ -4,12 +4,12 @@ export type CardDef = { word: string; back?: { big: string; small: string }; gro
 
 /** Eight orbiting cards. The first four flip in About; group = Skills column. */
 export const CARDS: CardDef[] = [
-  { word: "Angular", back: { big: "13", small: "years" }, group: 2 },
+  { word: "HTML · SCSS", back: { big: "13", small: "years building UI" }, group: 2 },
   { word: "Figma", back: { big: "Figma", small: "to production" }, group: 0 },
   { word: "WCAG 2.1 AA", back: { big: "AA", small: "accessible by default" }, group: 1 },
-  { word: "Storybook", back: { big: "Lead", small: "UI workstream" }, group: 0 },
+  { word: "Angular", back: { big: "Lead", small: "UI workstream" }, group: 2 },
   { word: "Design tokens", group: 0 },
-  { word: "SCSS", group: 2 },
+  { word: "Storybook", group: 0 },
   { word: "TypeScript", group: 2 },
   { word: "Kendo UI · Syncfusion", group: 0 },
 ];

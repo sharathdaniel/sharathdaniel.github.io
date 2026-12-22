@@ -1,9 +1,23 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
+import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import { CHAPTERS, scrollToCase, scrollToEl, startEngine } from "./lib/engine";
+import { CHAPTERS, jumpToHash, scrollToCase, scrollToEl, startEngine } from "./lib/engine";
 import { P, asset, cardBus, hasWebGL, isPoster, openCard, prefersReducedMotion } from "./lib/state";
 
 const Scene = lazy(() => import("./three/Scene"));
+
+/** If the 3D scene fails to load or crashes, drop it and keep the rest of the page. */
+class SceneBoundary extends Component<{ onFail: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onFail();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
 
 const LINKEDIN = "https://linkedin.com/in/sharathdaniel";
 const GITHUB = "https://github.com/sharathdaniel";
@@ -38,7 +52,8 @@ function Roll({ value, pad = 1 }: { value: number; pad?: number }) {
   }, []);
   const text = String(value).padStart(pad, "0");
   return (
-    <span ref={ref} className="inline-flex tabular-nums" aria-label={text} role="text">
+    <span ref={ref} className="inline-flex tabular-nums">
+      <span className="sr-only">{text}</span>
       {text.split("").map((d, i) => (
         <span key={i} className="inline-block h-[1.15em] overflow-hidden leading-[1.15]" aria-hidden="true">
           <span
@@ -57,12 +72,12 @@ function Roll({ value, pad = 1 }: { value: number; pad?: number }) {
 
 /* Same order as the 3D cards */
 const CARD_PROOFS = [
-  { word: "Angular", proof: "My main framework for six years: an Angular UI component library built from Figma and used across production screens." },
+  { word: "HTML · SCSS", proof: "Semantic HTML with structured, framework-agnostic SCSS: tokens, mixins and utilities in a modular architecture." },
   { word: "Figma", proof: "Figma to production: Dev Mode handoff, with specifications turned into consistent, pixel-accurate components." },
   { word: "WCAG 2.1 AA", proof: "Interfaces built to WCAG 2.1 AA and tested with axe, WAVE, NVDA and the keyboard." },
-  { word: "Storybook", proof: "Components documented in Storybook, including StyleBase and a KendoReact app." },
-  { word: "Design tokens", proof: "StyleBase: one set of SCSS tokens drives light, dark and high-contrast themes." },
-  { word: "SCSS", proof: "Structured, framework-agnostic SCSS: tokens, mixins and utilities in a modular architecture." },
+  { word: "Angular", proof: "My main framework for six years: an Angular UI component library built from Figma and used across production screens." },
+  { word: "Design tokens", proof: "StyleBase: one set of SCSS tokens drives the light and dark themes." },
+  { word: "Storybook", proof: "A Storybook app of React and KendoReact components, styled with StyleBase tokens." },
   { word: "TypeScript", proof: "Typed components across the UI layer, in Angular at work and React in my own projects." },
   { word: "Kendo UI · Syncfusion", proof: "Themed Syncfusion and Kendo UI components to match each project's design." },
 ];
@@ -180,6 +195,7 @@ function Nav() {
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState("");
   const firstLink = useRef<HTMLAnchorElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
 
   // Progress line and the section that is under the middle of the screen
@@ -225,7 +241,11 @@ function Nav() {
   useEffect(() => {
     if (!open) return;
     firstLink.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      menuButton.current?.focus();
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
@@ -244,7 +264,7 @@ function Nav() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 border-b border-ash/60 bg-graphite/70 backdrop-blur-md transition-transform duration-300 ${
+      className={`fixed inset-x-0 top-0 z-50 border-b border-ash/60 bg-graphite/70 backdrop-blur-md transition-transform duration-300 has-[:focus-visible]:translate-y-0 ${
         hidden && !open ? "-translate-y-full" : ""
       }`}
     >
@@ -274,6 +294,7 @@ function Nav() {
           </a>
         </div>
         <button
+          ref={menuButton}
           type="button"
           className="rounded-full border border-ash px-4 py-1.5 text-[15px] md:hidden"
           aria-expanded={open}
@@ -328,7 +349,7 @@ function Rail({ active }: { active: string }) {
 
 function Hero({ ready, cards }: { ready: boolean; cards: boolean }) {
   return (
-    <section id="top" className="chapter" data-len="1.5" aria-labelledby="hero-title">
+    <section id="top" tabIndex={-1} className="chapter" data-len="1.5" aria-labelledby="hero-title">
       <div className="chapter-inner stack-end relative flex min-h-svh items-center">
         <picture className={`poster pointer-events-none absolute inset-0 transition-opacity duration-[600ms] ${ready ? "opacity-0" : "opacity-100"}`}>
           <source media="(max-width: 767px)" srcSet={asset("poster-mobile.webp")} />
@@ -390,7 +411,7 @@ const ABOUT_POINTS = [
 
 function About({ step, still }: { step: number; still: boolean }) {
   return (
-    <section id="about" className="chapter" data-len="2" aria-labelledby="about-title">
+    <section id="about" tabIndex={-1} className="chapter" data-len="2" aria-labelledby="about-title">
       <div className="chapter-inner stack-end flex items-center py-24">
         <div className={wrap}>
           <div className="max-w-xl">
@@ -398,7 +419,7 @@ function About({ step, still }: { step: number; still: boolean }) {
             <H2 className="mt-5">
               <span id="about-title">Thirteen years between design and code.</span>
             </H2>
-            <ol className={`mt-10 ${still ? "space-y-5" : "grid"}`}>
+            <ol className={`about-steps mt-10 ${still ? "space-y-5" : "grid"}`}>
               {ABOUT_POINTS.map((p, i) => (
                 <li
                   key={p.title}
@@ -442,14 +463,14 @@ const SKILLS = [
 
 function Skills() {
   return (
-    <section id="skills" className="chapter" data-len="1" data-mobile-flat aria-labelledby="skills-title">
+    <section id="skills" tabIndex={-1} className="chapter" data-len="1" data-mobile-flat aria-labelledby="skills-title">
       <div className="chapter-inner flex items-start pt-24 pb-16 md:pt-[14vh]">
         <div className={wrap}>
           <Eyebrow>02 · Skills</Eyebrow>
           <H2 className="mt-5">
             <span id="skills-title">What I bring to a team.</span>
           </H2>
-          <div className="mt-10 grid gap-10 md:mt-[clamp(120px,17vh,200px)] md:grid-cols-3 md:gap-8">
+          <div className="skills-cols mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
             {SKILLS.map((col) => (
               <div key={col.title} data-col className="border-t border-ash pt-5">
                 <h3 className="text-[17px] font-medium text-paper">{col.title}</h3>
@@ -463,7 +484,7 @@ function Skills() {
               </div>
             ))}
           </div>
-          <p data-col className="mt-10 max-w-3xl rounded-2xl border border-ash bg-soot/50 px-5 py-4 text-[15px] leading-relaxed text-stone">
+          <p data-col className="skills-note mt-10 max-w-3xl rounded-2xl border border-ash bg-soot/50 px-5 py-4 text-[15px] leading-relaxed text-stone">
             <b className="font-medium text-paper">AI-assisted development</b> with Claude and Claude Code, including a custom workflow that
             splits planning and building across specialised agents.
           </p>
@@ -475,25 +496,25 @@ function Skills() {
 
 /* ───────────────────────── 03 StyleBase ───────────────────────── */
 
+/* Values from the StyleBase light and dark token maps */
 const THEMES = [
-  { name: "Light", bg: "#EEF2F6", fg: "#0E131A", sub: "#4A5568", accent: "#2563EB", btnFg: "#ffffff", border: "#CBD5E1" },
-  { name: "Dark", bg: "#151E29", fg: "#EEF2F6", sub: "#9AA6B5", accent: "#3B82F6", btnFg: "#0E131A", border: "#263241" },
-  { name: "High contrast", bg: "#000000", fg: "#FFFFFF", sub: "#FFFFFF", accent: "#FFD400", btnFg: "#000000", border: "#FFFFFF" },
+  { name: "Light", bg: "#FFFFFF", fg: "#0F172A", sub: "#334155", accent: "#4338CA", btnFg: "#FFFFFF", border: "#CBD5E1" },
+  { name: "Dark", bg: "#0F172A", fg: "#F8FAFC", sub: "#CBD5E1", accent: "#4F46E5", btnFg: "#FFFFFF", border: "#475569" },
 ];
 
 function StyleBase() {
   return (
-    <section id="stylebase" className="chapter" data-len="1.5" aria-labelledby="sb-title">
+    <section id="stylebase" tabIndex={-1} className="chapter" data-len="1.5" aria-labelledby="sb-title">
       <div className="chapter-inner flex items-center py-24">
         <div className={`${wrap} grid items-center gap-14 lg:grid-cols-[1fr_1.1fr]`}>
           <div>
             <Eyebrow>03 · Own work</Eyebrow>
             <H2 className="mt-5">
-              <span id="sb-title">StyleBase: one set of tokens, every theme.</span>
+              <span id="sb-title">StyleBase: one set of tokens, light and dark.</span>
             </H2>
             <p className="mt-6 max-w-[52ch] text-[17px] leading-relaxed text-paper">
               A framework-agnostic SCSS foundation for token-driven design systems: tokens, mixins and utilities in a modular architecture,
-              documented in Storybook.
+              with live docs.
             </p>
             <p className="mt-4 max-w-[52ch] leading-relaxed text-stone">
               <b className="font-medium text-paper">Storybook app:</b> React components built with KendoReact and styled with StyleBase tokens.
@@ -512,12 +533,12 @@ function StyleBase() {
           </div>
           <div className="theme-stage relative grid h-[340px] place-items-center" aria-hidden="true">
             {THEMES.map((t, idx) => {
-              const i = idx - 1;
+              const i = idx === 0 ? -0.55 : 0.55;
               return (
                 <div
                   key={t.name}
                   className="theme-card absolute w-[min(290px,50vw)] rounded-2xl p-6 shadow-[0_40px_80px_-40px_rgba(0,0,0,0.8)]"
-                  style={{ "--i": i, "--ai": Math.abs(i), background: t.bg, color: t.fg, border: `1.5px solid ${t.border}`, zIndex: i === 0 ? 2 : 1 } as CSSProperties}
+                  style={{ "--i": i, "--ai": Math.abs(i), background: t.bg, color: t.fg, border: `1.5px solid ${t.border}`, zIndex: idx + 1 } as CSSProperties}
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-[12px] uppercase tracking-[0.16em]" style={{ color: t.sub }}>
@@ -525,7 +546,7 @@ function StyleBase() {
                     </span>
                     <span className="h-6 w-6 rounded-full" style={{ background: t.accent }} />
                   </div>
-                  <p className="mt-8 font-mono text-[15px]">color.accent</p>
+                  <p className="mt-8 font-mono text-[15px]">btn-primary-bg</p>
                   <p className="font-mono text-xs" style={{ color: t.sub }}>
                     {t.accent}
                   </p>
@@ -546,7 +567,7 @@ function StyleBase() {
 
 const W = { stroke: "#9BB6D8", strokeWidth: 1.5, fill: "none", strokeLinecap: "round" as const };
 const Wire = ({ kind }: { kind: number }) => (
-  <svg viewBox="0 0 320 190" className="h-auto w-full" aria-hidden="true">
+  <svg viewBox="0 0 320 190" className="wire h-auto w-full" aria-hidden="true">
     <rect x="8" y="8" width="304" height="174" rx="10" {...W} opacity="0.5" />
     <line x1="8" y1="30" x2="312" y2="30" {...W} opacity="0.4" />
     {kind === 0 && (
@@ -597,21 +618,21 @@ const CASES = [
   {
     title: "Road asset management platform",
     sector: "Infrastructure · United Kingdom",
-    role: "Lead front-end developer",
+    role: "Lead Front-End Developer",
     built: "Responsive interfaces for asset, inspection and maintenance workflows, with interactive dashboards.",
     stack: "Angular · TypeScript · SCSS",
   },
   {
     title: "Adventure travel platform",
     sector: "Tour operator · United States",
-    role: "Lead front-end developer",
+    role: "Lead Front-End Developer",
     built: "Figma designs turned into responsive pages and reusable Angular components.",
     stack: "Angular · TypeScript · SCSS",
   },
   {
     title: "Government e-services portals",
     sector: "Public sector · UAE",
-    role: "UI developer",
+    role: "UI Developer",
     built: "UI for clearance, permit and vehicle safety applications.",
     stack: "HTML5 · CSS3 · Bootstrap · jQuery",
   },
@@ -619,7 +640,7 @@ const CASES = [
 
 function Work({ active }: { active: number }) {
   return (
-    <section id="work" className="chapter" data-len="2" data-mobile-flat aria-labelledby="work-title">
+    <section id="work" tabIndex={-1} className="chapter" data-len="2" data-mobile-flat aria-labelledby="work-title">
       <div className="chapter-inner flex flex-col justify-center py-24">
         <div className={`${wrap} flex flex-wrap items-end justify-between gap-6`}>
           <div>
@@ -629,7 +650,7 @@ function Work({ active }: { active: number }) {
             </H2>
             <p className="mt-4 max-w-[52ch] text-stone">Client work is under NDA, so projects are described by sector and region.</p>
           </div>
-          <p className="hidden font-mono text-[15px] text-stone md:block" aria-hidden="true">
+          <p className="work-count hidden font-mono text-[15px] text-stone md:block" aria-hidden="true">
             <span className="text-paper"><Roll value={active + 1} pad={2} /></span> / 0{CASES.length}
           </p>
         </div>
@@ -685,32 +706,34 @@ const ROLES = [
     where: "Verbat Technologies",
     text: "Turned designs and wireframes into accessible, responsive portals for government and enterprise clients, and mentored two developers.",
   },
-  { when: "2012", role: "BSc Computer Science", where: "University of Kerala", text: "Education." },
+  { when: "2012", role: "BSc Computer Science", where: "University of Kerala", text: "" },
 ];
 
 function Experience() {
   return (
-    <section id="experience" className="chapter py-[clamp(96px,14vh,160px)]" aria-labelledby="exp-title">
+    <section id="experience" tabIndex={-1} className="chapter py-[clamp(96px,14vh,160px)]" aria-labelledby="exp-title">
       <div className={wrap}>
         <Eyebrow>05 · Experience</Eyebrow>
         <H2 className="mt-5">
-          <span id="exp-title">Where I have worked.</span>
+          <span id="exp-title">Experience and education.</span>
         </H2>
-        <ol id="exp-list" className="relative mt-14 space-y-14 pl-8 md:pl-0">
+        <div id="exp-list" className="relative mt-14 pl-8 md:pl-0">
           <span className="absolute bottom-0 left-0 top-2 w-px bg-ash md:left-[200px]" aria-hidden="true" />
           <span id="exp-line" className="absolute bottom-0 left-0 top-2 w-px origin-top bg-brand md:left-[200px]" aria-hidden="true" />
-          {ROLES.map((r) => (
-            <li key={r.role} data-role className="relative grid gap-2 md:grid-cols-[200px_1fr] md:gap-12">
-              <span className="absolute -left-[36px] top-2 h-2 w-2 rounded-full bg-brand md:left-[196px]" aria-hidden="true" />
-              <p className="font-mono text-[13px] text-stone md:pt-1">{r.when}</p>
-              <div className="md:pl-2">
-                <h3 className="text-[20px] font-medium tracking-[-0.01em] text-paper">{r.role}</h3>
-                <p className="mt-1 text-[15px] text-stone">{r.where}</p>
-                {r.text !== "Education." && <p className="mt-3 max-w-[60ch] leading-relaxed text-paper">{r.text}</p>}
-              </div>
-            </li>
-          ))}
-        </ol>
+          <ol className="space-y-14">
+            {ROLES.map((r) => (
+              <li key={r.role} data-role className="relative grid gap-2 md:grid-cols-[200px_1fr] md:gap-12">
+                <span className="absolute -left-[36px] top-2 h-2 w-2 rounded-full bg-brand md:left-[196px]" aria-hidden="true" />
+                <p className="font-mono text-[13px] text-stone md:pt-1">{r.when}</p>
+                <div className="md:pl-2">
+                  <h3 className="text-[20px] font-medium tracking-[-0.01em] text-paper">{r.role}</h3>
+                  <p className="mt-1 text-[15px] text-stone">{r.where}</p>
+                  {r.text && <p className="mt-3 max-w-[60ch] leading-relaxed text-paper">{r.text}</p>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );
@@ -728,39 +751,41 @@ const STEPS = [
 
 function Process({ lit }: { lit: number }) {
   return (
-    <section id="process" className="chapter" data-len="0.5" aria-labelledby="process-title">
+    <section id="process" tabIndex={-1} className="chapter" data-len="0.5" aria-labelledby="process-title">
       <div className="chapter-inner flex items-center py-24">
         <div className={wrap}>
           <Eyebrow>06 · Process</Eyebrow>
           <H2 className="mt-5">
             <span id="process-title">From design file to shipped component.</span>
           </H2>
-          <ol className="relative mt-14 grid gap-4 md:grid-cols-5">
+          <div className="relative mt-14">
             <span className="absolute left-0 right-0 top-[38px] hidden h-px bg-ash md:block" aria-hidden="true" />
             <span
               className="absolute left-0 top-[38px] hidden h-px bg-brand transition-all duration-500 md:block"
               style={{ width: `${Math.min(100, (lit / STEPS.length) * 100)}%` }}
               aria-hidden="true"
             />
-            {STEPS.map((s, i) => {
-              const on = i < lit;
-              return (
-                <li key={s.name} className="relative">
-                  <div
-                    className={`glass rounded-2xl px-4 py-5 transition-all duration-500 ${
-                      on ? "border-brand!" : "border-line-strong!"
-                    }`}
-                  >
-                    <span className="font-mono text-[13px] text-stone">0{i + 1}</span>
-                    <p className="mt-1 text-[17px] font-medium text-paper">{s.name}</p>
-                  </div>
-                  <p className={`mt-3 px-1 text-[15px] leading-relaxed text-stone transition-all duration-500 ${on ? "opacity-100" : "opacity-0"}`}>
-                    {s.name} {s.text}
-                  </p>
-                </li>
-              );
-            })}
-          </ol>
+            <ol className="grid gap-4 md:grid-cols-5">
+              {STEPS.map((s, i) => {
+                const on = i < lit;
+                return (
+                  <li key={s.name} className="relative">
+                    <div
+                      className={`glass rounded-2xl px-4 py-5 transition-all duration-500 ${
+                        on ? "border-brand!" : "border-line-strong!"
+                      }`}
+                    >
+                      <span className="font-mono text-[13px] text-stone">0{i + 1}</span>
+                      <p className="mt-1 text-[17px] font-medium text-paper">{s.name}</p>
+                    </div>
+                    <p className={`mt-3 px-1 text-[15px] leading-relaxed text-stone transition-all duration-500 ${on ? "opacity-100" : "opacity-0"}`}>
+                      {s.name} {s.text}
+                    </p>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
         </div>
       </div>
     </section>
@@ -771,7 +796,7 @@ function Process({ lit }: { lit: number }) {
 
 function Contact() {
   return (
-    <section id="contact" className="chapter flex min-h-svh items-center py-24" aria-labelledby="contact-title">
+    <section id="contact" tabIndex={-1} className="chapter flex min-h-svh items-center py-24" aria-labelledby="contact-title">
       <div className={wrap}>
         <div className="max-w-xl stack-pad">
           <Eyebrow>07 · Contact</Eyebrow>
@@ -822,7 +847,7 @@ function Footer() {
 
 export default function App() {
   const [motionOk] = useState(() => !prefersReducedMotion() || isPoster());
-  const [use3D] = useState(() => (motionOk && hasWebGL()) || isPoster());
+  const [use3D, setUse3D] = useState(() => (motionOk && hasWebGL()) || isPoster());
   const [mount3D, setMount3D] = useState(false);
   const [ready, setReady] = useState(false);
   const [about, setAbout] = useState(0);
@@ -838,9 +863,16 @@ export default function App() {
   }, [use3D]);
 
   useEffect(() => {
-    if (!motionOk || isPoster()) return;
+    if (isPoster()) return;
+    if (!motionOk) return jumpToHash();
     return startEngine({ about: setAbout, work: setWork, process: setLit, chapter: setChapter });
   }, [motionOk]);
+
+  const onSceneFail = useCallback(() => {
+    setUse3D(false);
+    setMount3D(false);
+    setReady(false); // brings the poster back
+  }, []);
 
   const onReady = useCallback(() => {
     setReady(true);
@@ -855,12 +887,13 @@ export default function App() {
       {mount3D && (
         <div
           className={`pointer-events-none fixed inset-0 z-0 transition-opacity duration-[600ms] ${ready ? "opacity-100" : "opacity-0"}`}
-          role="img"
-          aria-label="Decorative 3D relief of Sharath's portrait with glass skill cards orbiting it"
+          aria-hidden="true"
         >
-          <Suspense fallback={null}>
-            <Scene onReady={onReady} />
-          </Suspense>
+          <SceneBoundary onFail={onSceneFail}>
+            <Suspense fallback={null}>
+              <Scene onReady={onReady} />
+            </Suspense>
+          </SceneBoundary>
         </div>
       )}
       <Nav />

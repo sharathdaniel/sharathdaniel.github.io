@@ -88,21 +88,35 @@ html.lenis body {
 .chapter {
   position: relative;
 }
-.motion-ok .chapter[data-len] .chapter-inner {
+.motion-ok .chapter[data-len]:not(.flat) .chapter-inner {
   position: sticky;
   top: 0;
   height: 100vh;
   height: 100svh;
 }
-.motion-ok .chapter[data-len="1.5"] { height: 250vh; }
-.motion-ok .chapter[data-len="2"] { height: 300vh; }
-.motion-ok .chapter[data-len="1"] { height: 200vh; }
-.motion-ok .chapter[data-len="0.5"] { height: 150vh; }
-.motion-ok .chapter[data-len] .chapter-inner { overflow: hidden; }
+.motion-ok .chapter[data-len="1.5"]:not(.flat) { height: 250vh; }
+.motion-ok .chapter[data-len="2"]:not(.flat) { height: 300vh; }
+.motion-ok .chapter[data-len="1"]:not(.flat) { height: 200vh; }
+.motion-ok .chapter[data-len="0.5"]:not(.flat) { height: 150vh; }
+.motion-ok .chapter[data-len]:not(.flat) .chapter-inner { overflow: hidden; }
 
-@media (max-width: 767px) {
-  .motion-ok .chapter[data-mobile-flat] { height: auto; }
-  .motion-ok .chapter[data-mobile-flat] .chapter-inner { position: relative; height: auto; overflow: visible; }
+/* .flat is set in engine.ts when a chapter is taller than the screen: it then scrolls normally */
+.flat .chapter-inner { padding-block: 6rem; }
+.flat .about-steps { display: block; }
+.flat .about-steps > li { opacity: 1; transform: none; margin-top: 1.25rem; }
+.flat .work-count, html:not(.motion-ok) .work-count { display: none; }
+.chapter:focus { outline: none; }
+
+@media (min-width: 768px) {
+  .motion-ok .chapter:not(.flat) .skills-cols { margin-top: clamp(120px, 17vh, 200px); }
+}
+/* Laptops: tighten Skills and Work so they still fit while pinned */
+@media (min-width: 768px) and (max-height: 820px) {
+  .motion-ok .chapter:not(.flat) .skills-cols { margin-top: clamp(96px, 16vh, 130px); }
+  .motion-ok .skills-cols ul { margin-top: 0.75rem; }
+  .motion-ok .skills-cols li + li { margin-top: 0.25rem; }
+  .motion-ok .skills-note { margin-top: 1.25rem; }
+  .motion-ok .chapter:not(.flat) .wire { max-height: 22vh; }
 }
 
 .scroll-hint-line {
@@ -139,7 +153,7 @@ html.lenis body {
 /* StyleBase theme fan */
 #stylebase { --s: 0.62; }
 .motion-ok #stylebase { --s: 0; }
-.theme-stage { perspective: 1400px; --spread: 42%; }
+.theme-stage { perspective: 1400px; --spread: 72%; }
 @media (min-width: 768px) { .theme-stage { --spread: 96%; } }
 .theme-card {
   transform: translateX(calc(var(--i) * var(--s) * var(--spread)))
@@ -152,9 +166,12 @@ html.lenis body {
 .work-track { display: grid; gap: 24px; }
 @media (min-width: 900px) { .work-track { grid-template-columns: repeat(3, 1fr); } }
 @media (min-width: 768px) {
-  .motion-ok .work-track { display: block; position: relative; height: min(72vh, 600px); perspective: 1400px; transform-style: preserve-3d; }
-  .motion-ok .case { position: absolute; left: 50%; top: 0; width: min(540px, 46vw); transform: translateX(-50%); will-change: transform, filter; }
-  .motion-ok .case .case-detail { opacity: var(--detail, 0); }
+  .motion-ok .chapter:not(.flat) .work-track { display: block; position: relative; height: min(72vh, 600px); perspective: 1400px; transform-style: preserve-3d; }
+  .motion-ok .chapter:not(.flat) .case { position: absolute; left: 50%; top: 0; width: min(540px, 46vw); transform: translateX(-50%); will-change: transform, filter; }
+  .motion-ok .chapter:not(.flat) .case-detail { opacity: var(--detail, 0); }
+}
+@media (min-width: 768px) and (max-height: 820px) {
+  .motion-ok .chapter:not(.flat) .work-track { height: 66vh; }
 }
 html.poster-mode main, html.poster-mode header, html.poster-mode nav, html.poster-mode footer, html.poster-mode .poster { visibility: hidden !important; }
 
