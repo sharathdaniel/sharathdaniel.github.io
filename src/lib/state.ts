@@ -3,6 +3,7 @@ export const P = {
   hero: 0, // 0..1 while the hero is pinned
   about: 0, // 0..1 across the four About steps
   skills: 0, // 0..1 while Skills is pinned
+  skillsFlat: 0, // 1 when Skills scrolls normally instead of pinning
   skillsOut: 0, // 0..1 as Skills scrolls away
   exp: 0, // 0..1 visibility of the Experience chapter
   contact: 0, // 0..1 as Contact enters

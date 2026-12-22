@@ -49,7 +49,8 @@ function Portrait({ onReady }: { onReady: () => void }) {
         photo.colorSpace = THREE.SRGBColorSpace;
         photo.anisotropy = 4;
         setMaps({ photo });
-      }
+      },
+      () => {} // without the photo the flat poster simply stays in place
     );
   }, []);
 
@@ -183,11 +184,12 @@ function Cards() {
     const k = Math.min(3, Math.floor(s));
     const f = s - k;
     const inAbout = P.about > 0 && P.about < 1;
-    const g = mobile ? 0 : backOut(smooth(0.05, 0.55, P.skills)) * (1 - cp);
+    const flat = mobile || P.skillsFlat > 0;
+    const g = flat ? 0 : backOut(smooth(0.05, 0.55, P.skills)) * (1 - cp);
     const colW = Math.min(sw - 112, 1128) / 3;
     const ringA = t * ((Math.PI * 2) / 40) + 0.6;
     const out = smooth(0, 0.6, P.skillsOut);
-    const mobileSkillsFade = mobile ? smooth(0, 0.4, P.skills) * (1 - cp) : 0;
+    const flatSkillsFade = flat ? smooth(0, 0.4, P.skills) * (1 - cp) : 0;
 
     let any = 0;
     for (let i = 0; i < CARDS.length; i++) {
@@ -227,7 +229,7 @@ function Cards() {
       }
       const intro = smooth(0.15 + i * 0.08, 0.75 + i * 0.08, since);
       const dimAbout = inAbout && wA === 0 ? (mobile ? 0.75 : 0.35) * smooth(0, 0.08, P.about) * (1 - smooth(0.92, 1, P.about)) : 0;
-      const vis = Math.max(intro * (1 - out) * (1 - mobileSkillsFade) * (1 - dimAbout), cp);
+      const vis = Math.max(intro * (1 - out) * (1 - flatSkillsFade) * (1 - dimAbout), cp);
       const others = P.open >= 0 && P.open !== i ? 0.3 : 1;
       gr.position.copy(pos);
       gr.scale.setScalar(scale * lerp(0.4, 1, intro) * lerp(0.85, 1, vis));
